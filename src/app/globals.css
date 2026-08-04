@@ -122,6 +122,64 @@ html.dark * {
   @apply bg-white dark:bg-navy-800 rounded-xl2 shadow-card dark:shadow-card-dark border border-slate-100 dark:border-navy-600/60;
 }
 
+/* KPI cards are highlighted consistently wherever they appear. */
+.kpi-card {
+  position: relative;
+  isolation: isolate;
+  cursor: default;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--kpi-accent, #d6a53c) 55%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kpi-surface, #ffffff) 78%, white), white 78%);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--kpi-accent, #d6a53c) 13%, transparent);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kpi-accent, #d6a53c) 14%, transparent), transparent 48%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: color-mix(in srgb, var(--kpi-accent, #d6a53c) 58%, transparent);
+  box-shadow: 0 12px 24px rgba(10, 16, 36, 0.12);
+}
+
+.dark .kpi-card:hover {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.dark .kpi-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kpi-surface, #162242) 18%, #0f1730), #0f1730 72%);
+}
+
+.kpi-card:hover::before {
+  opacity: 1;
+}
+
+.kpi-card:hover .kpi-card__icon {
+  transform: translateY(-2px) rotate(-4deg) scale(1.06);
+}
+
+.kpi-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.kpi-card__icon {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* Reduce motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {

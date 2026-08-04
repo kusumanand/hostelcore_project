@@ -15,13 +15,13 @@ import {
 import CreateNoticeModal from "@/components/dashboard/CreateNoticeModal";
 
 const actions = [
-  { label: "Add Resident", icon: UserPlus, color: "#4338CA", bg: "#EEF0FD", href: "/admissions/online-admission" },
-  { label: "Allocate Room", icon: BedDouble, color: "#0D9488", bg: "#E7F8F5", href: "/rooms-beds/bed-allocation" },
-  { label: "Collect Fees", icon: IndianRupee, color: "#B6852A", bg: "#FBF1DD", href: "/fees-accounting/fee-collection" },
-  { label: "Register Visitor", icon: DoorOpen, color: "#7C3AED", bg: "#F1E9FE", href: "/visitors/visitor-registration" },
-  { label: "Raise Complaint", icon: MessageSquareWarning, color: "#E11D48", bg: "#FDE9ED", href: "/complaints/complaint-ticket" },
-  { label: "Generate Receipt", icon: ReceiptText, color: "#059669", bg: "#E6F7EF", href: "/fees-accounting/gst-billing" },
-  { label: "Add Employee", icon: Users, color: "#0369A1", bg: "#E3F2FB", href: "/hr-payroll/employee-management" },
+  { label: "Add Resident", icon: UserPlus, color: "#4338CA", bg: "#EEF0FD", href: "/admissions" },
+  { label: "Allocate Room", icon: BedDouble, color: "#0D9488", bg: "#E7F8F5", href: "/room-allocation" },
+  { label: "Collect Fees", icon: IndianRupee, color: "#B6852A", bg: "#FBF1DD", href: "/fees" },
+  { label: "Register Visitor", icon: DoorOpen, color: "#7C3AED", bg: "#F1E9FE", href: "/visitors" },
+  { label: "Raise Complaint", icon: MessageSquareWarning, color: "#E11D48", bg: "#FDE9ED", href: "/complaints" },
+  { label: "Generate Receipt", icon: ReceiptText, color: "#059669", bg: "#E6F7EF", href: "/fees" },
+  { label: "Add Employee", icon: Users, color: "#0369A1", bg: "#E3F2FB", href: "/staff" },
   { label: "Create Notice", icon: Megaphone, color: "#C2410C", bg: "#FDEDE1" },
 ];
 

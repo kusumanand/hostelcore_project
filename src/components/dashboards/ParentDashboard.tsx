@@ -1,5 +1,5 @@
-import StatCard from "@/components/StatCard";
-import ListCard, { type ListRow } from "@/components/ListCard";
+import StatCard from "@/components/ui/StatCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import RoleQuickLinks, { type QuickLinkItem } from "@/components/dashboard/RoleQuickLinks";
 import {
@@ -32,11 +32,11 @@ const recentUpdates: ListRow[] = [
 ];
 
 const quickLinks: QuickLinkItem[] = [
-  { label: "Attendance Tracking", icon: <ClipboardCheck size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/parent-engagement/live-attendance-tracking" },
-  { label: "Fee Status", icon: <Wallet size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/parent-engagement/live-fee-status" },
-  { label: "Pay Fees", icon: <IndianRupee size={18} />, color: "#059669", bg: "#E6F7EF", href: "/fees-accounting/fee-collection" },
-  { label: "Approval Requests", icon: <BellRing size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/parent-engagement/approval-requests" },
-  { label: "Monthly Reports", icon: <FileText size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/parent-engagement/monthly-reports" },
+  { label: "Attendance Tracking", icon: <ClipboardCheck size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/parent-portal/attendance" },
+  { label: "Fee Status", icon: <Wallet size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/parent-portal/fee-status" },
+  { label: "Pay Fees", icon: <IndianRupee size={18} />, color: "#059669", bg: "#E6F7EF", href: "/parent-portal/payments" },
+  { label: "Approval Requests", icon: <BellRing size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/parent-portal/leave-requests" },
+  { label: "Monthly Reports", icon: <FileText size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/parent-portal/documents" },
 ];
 
 export default function ParentDashboard() {

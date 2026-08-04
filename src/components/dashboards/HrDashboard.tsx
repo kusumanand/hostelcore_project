@@ -1,4 +1,4 @@
-import ListCard, { type ListRow } from "@/components/ListCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import MetricStrip, { type MetricItem } from "@/components/dashboard/MetricStrip";
 import RoleQuickLinks, { type QuickLinkItem } from "@/components/dashboard/RoleQuickLinks";
@@ -37,13 +37,13 @@ const openPositions: ListRow[] = [
 ];
 
 const quickLinks: QuickLinkItem[] = [
-  { label: "Employee Management", icon: <Users size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/hr-payroll/employee-management" },
-  { label: "Attendance", icon: <ClipboardCheck size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/hr-payroll/attendance" },
-  { label: "Leave Management", icon: <FileClock size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/hr-payroll/leave-management" },
-  { label: "Payroll", icon: <Banknote size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/hr-payroll/payroll" },
-  { label: "Salary Slip", icon: <FileText size={18} />, color: "#059669", bg: "#E6F7EF", href: "/hr-payroll/salary-slip" },
-  { label: "Recruitment", icon: <BriefcaseBusiness size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/hr-payroll/recruitment-management" },
-  { label: "Role Management", icon: <UserCog size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/hr-payroll/role-management" },
+  { label: "Employee Management", icon: <Users size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/staff" },
+  { label: "Attendance", icon: <ClipboardCheck size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/attendance" },
+  { label: "Leave Management", icon: <FileClock size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/staff" },
+  { label: "Payroll", icon: <Banknote size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/payroll" },
+  { label: "Salary Slip", icon: <FileText size={18} />, color: "#059669", bg: "#E6F7EF", href: "/payroll" },
+  { label: "Recruitment", icon: <BriefcaseBusiness size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/staff" },
+  { label: "Role Management", icon: <UserCog size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/roles-permissions" },
 ];
 
 export default function HrDashboard() {

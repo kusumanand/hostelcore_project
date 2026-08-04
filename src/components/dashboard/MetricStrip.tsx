@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 export interface MetricItem {
   icon: ReactNode;
@@ -46,10 +46,11 @@ export default function MetricStrip({
         {items.map((item, i) => (
           <div
             key={i}
-            className="flex flex-col items-start gap-2 rounded-lg bg-slate-50 dark:bg-navy-700/40 p-3"
+            className="kpi-card flex flex-col items-start gap-2 rounded-lg bg-slate-50 dark:bg-navy-700/40 p-3"
+            style={{ "--kpi-accent": item.iconColor, "--kpi-surface": item.iconBg } as CSSProperties}
           >
             <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              className="kpi-card__icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
               style={{ backgroundColor: item.iconBg, color: item.iconColor }}
             >
               {item.icon}

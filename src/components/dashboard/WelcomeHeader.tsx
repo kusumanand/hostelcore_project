@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Moon, Sun,Mail, Zap, ChevronDown, User, Settings, LogOut } from "lucide-react";
-import { useTheme } from "@/lib/theme-context";
-import { useAuth } from "@/lib/auth-context";
-import { ROLE_LABELS } from "@/lib/roles";
+import { useTheme } from "@/lib/contexts/theme-context";
+import { useAuth } from "@/lib/auth/auth-context";
+import { ROLE_LABELS } from "@/lib/config/roles";
 
 function getGreeting(hour: number) {
   if (hour < 12) return "Good Morning";

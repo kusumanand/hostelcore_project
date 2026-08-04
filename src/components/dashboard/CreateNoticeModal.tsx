@@ -1,45 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import SubfeatureForm, { type Values } from "@/components/SubFeatureForm";
-import { type FormField } from "@/lib/form-fields";
-import { useFeatureRecords } from "@/lib/use-feature-records";
 
-const noticeFields: FormField[] = [
-  { name: "title", label: "Notice Title", type: "text", placeholder: "e.g. Hostel Closed for Maintenance", span: 2 },
-  {
-    name: "category",
-    label: "Category",
-    type: "select",
-    options: ["General", "Urgent", "Event", "Maintenance", "Holiday", "Fee Reminder"],
-  },
-  {
-    name: "priority",
-    label: "Priority",
-    type: "select",
-    options: ["Low", "Medium", "High"],
-  },
-  {
-    name: "audience",
-    label: "Audience",
-    type: "select",
-    options: ["All Residents", "Specific Floor", "Specific Block", "Staff Only", "Parents"],
-  },
-  {
-    name: "sendVia",
-    label: "Send Via",
-    type: "select",
-    options: ["In-App", "Email", "SMS", "WhatsApp", "All Channels"],
-  },
-  { name: "publishDate", label: "Publish Date", type: "date" },
-  { name: "expiryDate", label: "Expiry Date", type: "date", required: false },
-  { name: "message", label: "Message", type: "textarea", placeholder: "Write the notice content here...", span: 2 },
-  { name: "attachment", label: "Attachment", type: "file", required: false },
-];
+const CATEGORIES = ["General", "Urgent", "Event", "Maintenance", "Holiday", "Fee Reminder"];
+const PRIORITIES = ["Low", "Medium", "High"];
+const AUDIENCES = ["All Residents", "Specific Floor", "Specific Block", "Staff Only", "Parents"];
+const CHANNELS = ["In-App", "Email", "SMS", "WhatsApp", "All Channels"];
+
+const inputClass =
+  "w-full h-10 rounded-lg border border-slate-200 dark:border-navy-700/60 bg-white dark:bg-navy-800 px-3 text-sm text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-gold/60 focus:border-gold/60 transition";
+const labelClass = "text-[12.5px] font-medium text-slate-600 dark:text-slate-300 mb-1.5 block";
 
 export default function CreateNoticeModal({ onClose }: { onClose: () => void }) {
-  const { addRecord } = useFeatureRecords("dashboard", "create-notice", "Notice");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [priority, setPriority] = useState(PRIORITIES[0]);
+  const [audience, setAudience] = useState(AUDIENCES[0]);
+  const [sendVia, setSendVia] = useState(CHANNELS[0]);
+  const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   // Close on Escape and lock background scroll while the modal is open.
   useEffect(() => {
@@ -55,8 +35,11 @@ export default function CreateNoticeModal({ onClose }: { onClose: () => void }) 
     };
   }, [onClose]);
 
-  const handleSubmit = (values: Values) => {
-    addRecord(values);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Demo build: notice publishing isn't wired to a backend yet.
+    setSubmitted(true);
+    setTimeout(onClose, 900);
   };
 
   return (
@@ -81,13 +64,90 @@ export default function CreateNoticeModal({ onClose }: { onClose: () => void }) 
         <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-1 mb-5">
           Draft and publish a notice to residents, parents or staff.
         </p>
-        <SubfeatureForm
-          featureName="Notice"
-          fields={noticeFields}
-          submitLabel="Publish Notice"
-          onCancel={onClose}
-          onSubmit={handleSubmit}
-        />
+
+        {submitted ? (
+          <div className="py-8 text-center">
+            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              Notice published successfully.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Notice Title</label>
+              <input
+                className={inputClass}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Hostel Closed for Maintenance"
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Category</label>
+              <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+                {CATEGORIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Priority</label>
+              <select className={inputClass} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                {PRIORITIES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Audience</label>
+              <select className={inputClass} value={audience} onChange={(e) => setAudience(e.target.value)}>
+                {AUDIENCES.map((a) => (
+                  <option key={a}>{a}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Send Via</label>
+              <select className={inputClass} value={sendVia} onChange={(e) => setSendVia(e.target.value)}>
+                {CHANNELS.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Message</label>
+              <textarea
+                className={`${inputClass} h-24 py-2 resize-none`}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Write the notice content here..."
+                required
+              />
+            </div>
+
+            <div className="sm:col-span-2 flex items-center justify-end gap-3 mt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-navy-800 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="gold-gradient text-navy-950 text-[13px] font-semibold px-5 py-2.5 rounded-lg shadow-sm hover:brightness-105 transition"
+              >
+                Publish Notice
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

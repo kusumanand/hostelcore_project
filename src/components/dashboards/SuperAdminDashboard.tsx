@@ -1,5 +1,5 @@
-import StatCard from "@/components/StatCard";
-import ListCard, { type ListRow } from "@/components/ListCard";
+import StatCard from "@/components/ui/StatCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import MetricStrip, { type MetricItem } from "@/components/dashboard/MetricStrip";
 import RecentActivityTimeline from "@/components/dashboard/RecentActivityTimeline";

@@ -1,5 +1,5 @@
-import StatCard from "@/components/StatCard";
-import ListCard, { type ListRow } from "@/components/ListCard";
+import StatCard from "@/components/ui/StatCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import MetricStrip, { type MetricItem } from "@/components/dashboard/MetricStrip";
 import RecentActivityTimeline from "@/components/dashboard/RecentActivityTimeline";
@@ -147,7 +147,7 @@ const lowestOccupancy: ListRow[] = [
   { avatarLabel: "3F", primary: "3rd Floor", secondary: "Block B", right: "78%", tone: "medium" },
 ];
 
-export default function SuperAdminDashboard() {
+export default function AdminDashboard() {
   return (
     <main className="flex-1 overflow-y-auto p-5 space-y-5">
       {/* Row 1: Welcome Header */}

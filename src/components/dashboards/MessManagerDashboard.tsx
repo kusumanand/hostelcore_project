@@ -1,4 +1,4 @@
-import ListCard, { type ListRow } from "@/components/ListCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import MetricStrip, { type MetricItem } from "@/components/dashboard/MetricStrip";
 import MessConsumptionCard from "@/components/charts/MessConsumptionCard";
@@ -39,14 +39,14 @@ const foodRatings: ListRow[] = [
 ];
 
 const quickLinks: QuickLinkItem[] = [
-  { label: "Menu Planning", icon: <ClipboardList size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/mess/menu-planning" },
-  { label: "Meal Attendance", icon: <UtensilsCrossed size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/mess/meal-attendance" },
-  { label: "Food Inventory", icon: <Boxes size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/mess/food-inventory" },
-  { label: "Vendor Purchase", icon: <Truck size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/mess/vendor-purchase" },
-  { label: "Food Wastage", icon: <PackageX size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/mess/food-wastage-tracking" },
-  { label: "Diet Management", icon: <Salad size={18} />, color: "#059669", bg: "#E6F7EF", href: "/mess/diet-management" },
-  { label: "Meal Pre-Booking", icon: <CalendarRange size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/mess/meal-pre-booking" },
-  { label: "Food Rating", icon: <Star size={18} />, color: "#C2410C", bg: "#FDEDE1", href: "/mess/food-rating" },
+  { label: "Menu Planning", icon: <ClipboardList size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/mess" },
+  { label: "Meal Attendance", icon: <UtensilsCrossed size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/mess" },
+  { label: "Food Inventory", icon: <Boxes size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/mess" },
+  { label: "Vendor Purchase", icon: <Truck size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/mess" },
+  { label: "Food Wastage", icon: <PackageX size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/mess" },
+  { label: "Diet Management", icon: <Salad size={18} />, color: "#059669", bg: "#E6F7EF", href: "/mess" },
+  { label: "Meal Pre-Booking", icon: <CalendarRange size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/mess" },
+  { label: "Food Rating", icon: <Star size={18} />, color: "#C2410C", bg: "#FDEDE1", href: "/mess" },
 ];
 
 export default function MessManagerDashboard() {

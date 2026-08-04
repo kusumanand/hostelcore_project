@@ -1,4 +1,4 @@
-import StatCard from "@/components/StatCard";
+import StatCard from "@/components/ui/StatCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import RoleQuickLinks, { type QuickLinkItem } from "@/components/dashboard/RoleQuickLinks";
 import {
@@ -39,45 +39,45 @@ const kpis = [
 ];
 
 const admissionLinks: QuickLinkItem[] = [
-  { label: "Online Application", icon: <UserPlus2 size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/admissions/online-admission" },
-  { label: "Document Upload", icon: <Upload size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/admissions/document-upload" },
-  { label: "KYC Verification", icon: <IdCard size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/admissions/kyc-verification" },
-  { label: "Admission Slip", icon: <FileText size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/admissions/qr-admission-slip" },
-  { label: "Status Timeline", icon: <History size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/admissions/admission-status-timeline" },
-  { label: "Consent Forms", icon: <FileSignature size={18} />, color: "#059669", bg: "#E6F7EF", href: "/admissions/digital-consent-forms" },
+  { label: "My Profile", icon: <UserPlus2 size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/student-portal/profile" },
+  { label: "Document Upload", icon: <Upload size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/student-portal/documents" },
+  { label: "Digital ID Card", icon: <IdCard size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/student-portal/profile" },
+  { label: "Accommodation", icon: <FileText size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/student-portal/accommodation" },
+  { label: "Attendance & Leave", icon: <History size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/student-portal/attendance-leave" },
+  { label: "Gate Pass", icon: <FileSignature size={18} />, color: "#059669", bg: "#E6F7EF", href: "/student-portal/gate-pass" },
 ];
 
 const paymentsLinks: QuickLinkItem[] = [
-  { label: "Online Payment", icon: <IndianRupee size={18} />, color: "#059669", bg: "#E6F7EF", href: "/admissions/online-payment" },
-  { label: "Payment Link", icon: <Link2 size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/fees-accounting/payment-link" },
-  { label: "Apply Scholarship", icon: <GraduationCap size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/fees-accounting/scholarship-management" },
-  { label: "My Wallet", icon: <Wallet size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/residents/student-wallet" },
-  { label: "Asset Booking", icon: <PackageSearch size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/inventory/asset-booking" },
-  { label: "Hostel Agreement", icon: <FileText size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/residents/hostel-agreement" },
+  { label: "Online Payment", icon: <IndianRupee size={18} />, color: "#059669", bg: "#E6F7EF", href: "/student-portal/finance" },
+  { label: "Fee Status", icon: <Link2 size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/student-portal/finance" },
+  { label: "Apply Scholarship", icon: <GraduationCap size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/student-portal/finance" },
+  { label: "My Wallet", icon: <Wallet size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/student-portal" },
+  { label: "Asset Booking", icon: <PackageSearch size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/student-portal/requests" },
+  { label: "Accommodation", icon: <FileText size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/student-portal/accommodation" },
 ];
 
 const supportLinks: QuickLinkItem[] = [
-  { label: "Complaint Ticket", icon: <Ticket size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/complaints/complaint-ticket" },
-  { label: "Voice Complaint", icon: <Mic size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/complaints/voice-complaint" },
-  { label: "Photo Upload", icon: <Camera size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/complaints/photo-upload" },
-  { label: "Resolution Tracking", icon: <ListChecks size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/complaints/resolution-tracking" },
-  { label: "Service Request", icon: <Wrench size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/complaints/service-requests" },
-  { label: "Feedback", icon: <Star size={18} />, color: "#059669", bg: "#E6F7EF", href: "/complaints/feedback" },
+  { label: "Complaint Ticket", icon: <Ticket size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/student-portal/requests" },
+  { label: "Service Request", icon: <Mic size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/student-portal/requests" },
+  { label: "Upload Evidence", icon: <Camera size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/student-portal/requests" },
+  { label: "Resolution Tracking", icon: <ListChecks size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/student-portal/requests" },
+  { label: "Communication", icon: <Wrench size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/student-portal/communication" },
+  { label: "Feedback", icon: <Star size={18} />, color: "#059669", bg: "#E6F7EF", href: "/student-portal/feedback" },
 ];
 
 const campusLifeLinks: QuickLinkItem[] = [
-  { label: "Meal Pre-Booking", icon: <CalendarRange size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/mess/meal-pre-booking" },
-  { label: "Food Rating", icon: <Star size={18} />, color: "#059669", bg: "#E6F7EF", href: "/mess/food-rating" },
-  { label: "Study Room Booking", icon: <BookOpenCheck size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/student-productivity/study-room-booking" },
-  { label: "Hostel Library", icon: <Library size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/student-productivity/library-integration" },
-  { label: "Assignment Sharing", icon: <Share2 size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/student-productivity/assignment-sharing" },
-  { label: "Cleaning Schedule", icon: <Brush size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/rooms-beds/cleaning-schedule" },
-  { label: "Room Transfer", icon: <Repeat size={18} />, color: "#C2410C", bg: "#FDEDE1", href: "/rooms-beds/room-transfer" },
+  { label: "Meal Pre-Booking", icon: <CalendarRange size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/student-portal/mess-laundry" },
+  { label: "Laundry Booking", icon: <Star size={18} />, color: "#059669", bg: "#E6F7EF", href: "/student-portal/mess-laundry" },
+  { label: "Study Room Booking", icon: <BookOpenCheck size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/student-portal/productivity" },
+  { label: "Timetable & Resources", icon: <Library size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/student-portal/productivity" },
+  { label: "Assignment Sharing", icon: <Share2 size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/student-portal/productivity" },
+  { label: "Cleaning Schedule", icon: <Brush size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/student-portal/accommodation" },
+  { label: "Room Transfer", icon: <Repeat size={18} />, color: "#C2410C", bg: "#FDEDE1", href: "/student-portal/accommodation" },
 ];
 
 const emergencyLinks: QuickLinkItem[] = [
-  { label: "SOS Alert", icon: <Siren size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/health-wellness/sos-alert" },
-  { label: "Medical Emergency", icon: <HeartPulse size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/health-wellness/medical-emergency-alerts" },
+  { label: "SOS Alert", icon: <Siren size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/student-portal/health" },
+  { label: "Medical Emergency", icon: <HeartPulse size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/student-portal/health" },
 ];
 
 export default function StudentDashboard() {

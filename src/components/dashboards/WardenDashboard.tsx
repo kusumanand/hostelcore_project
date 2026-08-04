@@ -1,5 +1,5 @@
-import StatCard from "@/components/StatCard";
-import ListCard, { type ListRow } from "@/components/ListCard";
+import StatCard from "@/components/ui/StatCard";
+import ListCard, { type ListRow } from "@/components/ui/ListCard";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import MetricStrip, { type MetricItem } from "@/components/dashboard/MetricStrip";
 import RoleQuickLinks, { type QuickLinkItem } from "@/components/dashboard/RoleQuickLinks";
@@ -44,13 +44,13 @@ const pendingVisitors: ListRow[] = [
 ];
 
 const quickLinks: QuickLinkItem[] = [
-  { label: "Bed Allocation", icon: <BedDouble size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/rooms-beds/bed-allocation" },
-  { label: "Room Maintenance", icon: <Wrench size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/rooms-beds/room-maintenance" },
-  { label: "Night Roll Call", icon: <Moon size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/attendance-security/night-roll-call" },
-  { label: "Digital Gate Pass", icon: <QrCode size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/attendance-security/digital-gate-pass" },
-  { label: "Visitor Registration", icon: <DoorOpen size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/visitors/visitor-registration" },
-  { label: "Medical Emergency", icon: <HeartPulse size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/health-wellness/medical-emergency-alerts" },
-  { label: "Approve Guest Room", icon: <Ticket size={18} />, color: "#059669", bg: "#E6F7EF", href: "/rooms-beds/guest-room-booking" },
+  { label: "Bed Allocation", icon: <BedDouble size={18} />, color: "#0D9488", bg: "#E7F8F5", href: "/rooms" },
+  { label: "Room Maintenance", icon: <Wrench size={18} />, color: "#B6852A", bg: "#FBF1DD", href: "/rooms" },
+  { label: "Night Roll Call", icon: <Moon size={18} />, color: "#4338CA", bg: "#EEF0FD", href: "/attendance" },
+  { label: "Digital Gate Pass", icon: <QrCode size={18} />, color: "#7C3AED", bg: "#F1E9FE", href: "/attendance" },
+  { label: "Visitor Registration", icon: <DoorOpen size={18} />, color: "#0369A1", bg: "#E3F2FB", href: "/visitors" },
+  { label: "Medical Emergency", icon: <HeartPulse size={18} />, color: "#E11D48", bg: "#FDE9ED", href: "/health-wellness" },
+  { label: "Approve Guest Room", icon: <Ticket size={18} />, color: "#059669", bg: "#E6F7EF", href: "/rooms" },
 ];
 
 export default function WardenDashboard() {
