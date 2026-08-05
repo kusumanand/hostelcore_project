@@ -17,7 +17,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem("hostelcore-sidebar-collapsed");
-    if (stored) setCollapsed(stored === "true");
+    setCollapsed(stored === "true");
   }, []);
 
   const toggleCollapsed = () => {
@@ -38,4 +38,3 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
 export function useSidebar() {
   return useContext(SidebarContext);
 }
-

@@ -1,0 +1,120 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import {
+  Bot, Sparkles, Lightbulb, ShieldCheck, TrendingUp, CheckCircle2,
+  Search, Loader2, X, Copy, Check, MessageSquare,
+} from "lucide-react";
+import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
+import StatCard from "@/components/ui/StatCard";
+import EmptyState from "@/components/ui/EmptyState";
+import { OPS_AI_SUGGESTIONS, OPS_TICKETS } from "@/lib/data/ops-complaint-data";
+
+export default function AiResolutionPage() {
+  const [suggestions, setSuggestions] = useState(OPS_AI_SUGGESTIONS);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(false);
+  }, []);
+
+  const filtered = suggestions.filter((s) => {
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      if (!s.category.toLowerCase().includes(q) && !s.problem.toLowerCase().includes(q) && !s.suggestion.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const handleCopy = (id: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  return (
+    <main className="flex-1 overflow-y-auto p-5 space-y-5">
+      <WelcomeHeader subtitle="HostelCore · Operations · AI Resolution Suggestions" />
+
+      <div>
+        <h1 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+          <Bot size={22} className="text-gold" />
+          AI Resolution Suggestions
+        </h1>
+        <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1">Use AI-generated guidance for common complaint categories</p>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <StatCard icon={<Lightbulb size={18} />} iconColor="#7C3AED" iconBg="#F1E9FE" label="AI Suggestions" value={String(suggestions.length)} delta="Practical advice" deltaTone="neutral" />
+        <StatCard icon={<Sparkles size={18} />} iconColor="#B6852A" iconBg="#FBF1DD" label="Categories" value={String(new Set(suggestions.map((s) => s.category)).size)} delta="Triage support" deltaTone="neutral" />
+        <StatCard icon={<ShieldCheck size={18} />} iconColor="#059669" iconBg="#E6F7EF" label="Service Confidence" value="Improved" delta="Resolution quality" deltaTone="up" />
+        <StatCard icon={<MessageSquare size={18} />} iconColor="#2563EB" iconBg="#DBEAFE" label="Open Tickets" value={String(OPS_TICKETS.filter((t) => t.status === "Open" || t.status === "In Progress").length)} delta="AI can help" deltaTone="neutral" />
+      </div>
+
+      <div className="card p-4">
+        <div className="relative">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search suggestions by category, problem, or advice..."
+            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 dark:border-navy-600 bg-white dark:bg-navy-800 text-[13px] focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold"
+          />
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-16"><Loader2 size={24} className="animate-spin text-gold" /></div>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<Bot size={22} />}
+          title="No suggestions found"
+          description="No AI suggestions match the current search."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filtered.map((s, i) => (
+            <section key={i} className="card p-5 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-500/10 flex items-center justify-center text-violet-500">
+                    <Lightbulb size={18} />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-semibold text-slate-800 dark:text-white">{s.category}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{s.problem}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleCopy(String(i), s.suggestion)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-gold hover:bg-gold/10 transition-all"
+                  title="Copy suggestion"
+                >
+                  {copiedId === String(i) ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                </button>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70 border border-slate-100 dark:border-navy-700/60">
+                <p className="text-[12.5px] text-slate-600 dark:text-slate-300 leading-relaxed">{s.suggestion}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                  <Sparkles size={10} /> AI Generated
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400">
+                  <CheckCircle2 size={10} /> Actionable
+                </span>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      <div className="text-center text-[12px] text-slate-400 dark:text-slate-500 pt-2 pb-1">
+        {suggestions.length} AI suggestions | AI Resolution Module · Part of HostelCore Operations
+      </div>
+    </main>
+  );
+}

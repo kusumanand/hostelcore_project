@@ -32,12 +32,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const stored =
-      (localStorage.getItem("hostelcore-theme") as Theme | null) ?? "dark";
-
-    setTheme(stored);
-    document.documentElement.classList.toggle("dark", stored === "dark");
+    const stored = localStorage.getItem("hostelcore-theme") as Theme | null;
+    if (stored === "light" || stored === "dark") {
+      setTheme(stored);
+    }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const toggleTheme = async () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -74,4 +77,3 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme() {
   return useContext(ThemeContext);
 }
-

@@ -19,7 +19,6 @@ import {
   Shield,
   ClipboardList,
   Package,
-  HeartPulse,
   type LucideIcon,
 } from "lucide-react";
 import ModulePage from "@/components/ui/ModulePage";

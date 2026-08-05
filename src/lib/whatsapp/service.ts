@@ -198,7 +198,7 @@ export function sendBroadcast(id: string): BroadcastMessage | undefined {
     broadcast.successCount = broadcast.recipients.length;
     broadcast.sentAt = new Date().toISOString();
     
-    addLogEntry({
+addLogEntry({
       timestamp: new Date().toISOString(),
       action: "SEND_BROADCAST",
       details: `Broadcast "${broadcast.title}" sent to ${broadcast.recipients.length} recipients`,
@@ -293,7 +293,7 @@ export function initializeConnection() {
 
 export function connectWhatsApp() {
   setConnectionStatus({ connected: true, phoneNumber: "+91XXXXXXXXXX" });
-  addLogEntry({
+addLogEntry({
     timestamp: new Date().toISOString(),
     action: "CONNECT",
     details: "WhatsApp connected successfully",

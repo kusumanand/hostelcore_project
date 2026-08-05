@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { Hammer, ArrowRight, Clock, BarChart3, Users, FileText } from "lucide-react";
+import { Hammer, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import WelcomeHeader from "../dashboard/WelcomeHeader";
 import StatCard from "./StatCard";

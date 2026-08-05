@@ -2,7 +2,6 @@
 
 import { useState, useRef } from "react";
 import {
-  Download,
   Upload,
   FileSpreadsheet,
   FileJson,
@@ -68,8 +67,8 @@ export default function ReportHeader({
     downloadJSON(exportData, filename);
   };
 
-  const handlePrint = () => {
-    printReport(title);
+const handlePrint = () => {
+    printReport();
   };
 
   const handleFileImport = async (file: File) => {

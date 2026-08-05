@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { ShieldCheck, LogOut, ChevronDown } from "lucide-react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { navItemsForRole, type NavChild, navItem } from "@/lib/config/nav-items";
+import { navItemsForRole, type NavChild } from "@/lib/config/nav-items";
 import { useSidebar } from "@/lib/contexts/sidebar-context";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ROLE_LABELS } from "@/lib/config/roles";
@@ -23,28 +23,23 @@ export default function Sidebar() {
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    const activeGroups: string[] = [];
+  const activeGroups = useMemo(() => {
+    const groups: string[] = [];
 
     const collectActiveGroups = (children: NavChild[] | undefined): boolean => {
       return children?.some((child) => {
         const isActive = child.href === pathname || collectActiveGroups(child.children);
-        if (isActive && child.children?.length) activeGroups.push(child.href);
+        if (isActive && child.children?.length) groups.push(child.href);
         return isActive;
       }) ?? false;
     };
 
     items.forEach((item) => {
-      if (collectActiveGroups(item.children)) activeGroups.push(item.href);
+      if (collectActiveGroups(item.children)) groups.push(item.href);
     });
 
-    if (activeGroups.length) {
-      setOpenGroups((prev) => ({
-        ...prev,
-        ...Object.fromEntries(activeGroups.map((href) => [href, true])),
-      }));
-    }
-  }, [pathname, user?.role]);
+    return groups;
+  }, [items, pathname]);
 
   const toggleGroup = (href: string) => {
     setOpenGroups((prev) => ({ ...prev, [href]: !prev[href] }));
@@ -85,7 +80,7 @@ export default function Sidebar() {
   const renderChild = (child: NavChild, depth: number) => {
     const hasChildren = Boolean(child.children?.length);
     const active = hasActiveDescendant(child);
-    const isOpen = collapsed || (openGroups[child.href] ?? active);
+    const isOpen = collapsed || openGroups[child.href] || activeGroups.includes(child.href) || active;
 
     if (!hasChildren) {
       return (

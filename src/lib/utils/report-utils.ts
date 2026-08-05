@@ -46,7 +46,7 @@ export function downloadJSON(data: unknown, filename: string): void {
 
 // ─── Print Report ───────────────────────────────────────────────────────
 
-export function printReport(title: string): void {
+export function printReport(): void {
   window.print();
 }
 

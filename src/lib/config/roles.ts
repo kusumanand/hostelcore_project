@@ -59,7 +59,7 @@ export const MODULE_ACCESS: Record<string, Role[]> = {
   dashboard: ROLES,
 
   // Admin Portal
-  "admin-portal": [ "admin"],
+  "admin-portal": ["super_admin", "admin"],
 
   // Warden Portal
   "warden-portal": ["warden"],
@@ -98,18 +98,18 @@ export const MODULE_ACCESS: Record<string, Role[]> = {
   "parent-portal": ["parent"],
 
   // Health
-  "health-wellness": [ "super_admin", "admin"],
-  health: [ "super_admin", "admin"],
+  "health-wellness": ["super_admin", "admin"],
+  health: ["super_admin", "admin"],
 
   // Reports & Analytics
-  reports: ["super_admin", "admin", ],
+  reports: ["super_admin", "admin"],
   "reports-analytics": ["super_admin", "admin"],
 
   // Finance
   finance: ["super_admin", "admin"],
   fees: ["super_admin", "admin"],
   expenses: ["super_admin", "admin"],
-  payroll: [ "super_admin", "admin"],
+  payroll: ["super_admin", "admin"],
   "finance-reports": ["super_admin", "admin"],
   "profit-loss": ["super_admin", "admin"],
 
@@ -130,15 +130,15 @@ export const MODULE_ACCESS: Record<string, Role[]> = {
   "fine-management": ["super_admin", "admin"],
   "issue-return": ["super_admin", "admin"],
   books: ["super_admin", "admin"],
-  library: [ "super_admin", "admin"],
+  library: ["super_admin", "admin"],
   reservations: ["super_admin", "admin"],
 
   // Security
-  visitors: [ "super_admin", "admin"],
+  visitors: ["super_admin", "admin"],
   "gate-entry": ["super_admin", "admin"],
   "gate-pass": ["super_admin", "admin"],
   "cctv-logs": ["super_admin", "admin"],
-  "cctv-integration": ["super_admin"],
+  "cctv-integration": ["super_admin", "admin"],
   biometric: ["super_admin", "admin"],
 
   // Mess
@@ -165,12 +165,12 @@ export const MODULE_ACCESS: Record<string, Role[]> = {
   transport: ["admin", "super_admin"],
 
   // Settings / System
-  settings: ["super_admin", "admin"],
-  "system-settings": ["super_admin", "admin"],
+  settings: ["super_admin"],
+  "system-settings": ["super_admin"],
   automations: ["super_admin", "admin"],
   "ai-modules": ["super_admin", "admin"],
   whatsapp: ["super_admin", "admin"],
-  secure: ["super_admin"],
+  secure: ["super_admin", "admin"],
 };
 
 export function moduleSlugFromPath(pathname: string): string {

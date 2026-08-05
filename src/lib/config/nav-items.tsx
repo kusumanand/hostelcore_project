@@ -5,36 +5,16 @@ import {
   Wallet,
   ClipboardList,
   Fingerprint,
-  BookOpenCheck,
   HeartPulse,
   GraduationCap,
   Smile,
   MessageCircle,
   BarChart3,
   Settings,
-  TrendingUp,
-  ListChecks,
-  Sparkles,
   Wrench,
-  Utensils,
   Boxes,
-  ClipboardCheck,
-  CreditCard,
-  Landmark,
-  UserPlus,
-  DoorOpen,
-  Contact,
-  IdCard,
-  ShieldAlert,
-  ChefHat,
-  Salad,
-  Receipt,
   Package,
   ClipboardPlus,
-  Ambulance,
-  Pill,
-  FileText,
-  Megaphone,
   KeyRound,
   CalendarClock,
   Contact2,
@@ -45,12 +25,13 @@ import {
   Stethoscope,
   ShieldCheck,
   HardHat,
-  RefreshCcw,
+RefreshCcw,
   Soup,
   UserCircle2,
   BookOpen,
-  Video,
-  DoorOpen as GatePassIcon,
+  FileText,
+  Pill,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -104,14 +85,14 @@ function group(label: string, hub: string, items: (LeafSpec | NavChild)[]): NavC
 // Super Admin navigation (full system access)
 // ---------------------------------------------------------------------------
 export const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin"] },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["super_admin", "admin"] },
 
   // 1. People Management --------------------------------------------------
  {
   label: "People Management",
   href: "/group/people-management",
   icon: Users,
-  roles: ["super_admin"],
+  roles: ["super_admin", "admin"],
   children: [
     {
       label: "Admissions",
@@ -193,7 +174,7 @@ export const navItems: NavItem[] = [
     label: "Hostel Management",
     href: "/group/hostel-management",
     icon: Building2,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("Building Management", "hostel-buildings", [
         ["Block Management", "/buildings"],
@@ -228,7 +209,7 @@ export const navItems: NavItem[] = [
     label: "Finance Management",
     href: "/group/finance-management",
     icon: Wallet,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("Fees", "finance-fees", [
         ["Fee Collection", "/fees"],
@@ -263,7 +244,7 @@ export const navItems: NavItem[] = [
     label: "Operations",
     href: "/group/operations",
     icon: ClipboardList,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("Complaint & Helpdesk", "operations-complaints", [
         ["Complaint Ticket", "/complaints"],
@@ -308,7 +289,7 @@ export const navItems: NavItem[] = [
     label: "Health and Wellness",
     href: "/health-wellness",
     icon: HeartPulse,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       { label: "Health Records", href: "/health-wellness", icon: HeartPulse },
       { label: "Vaccination Records", href: "/health/vaccination", icon: HeartPulse },
@@ -324,7 +305,7 @@ export const navItems: NavItem[] = [
     label: "Security & Attendance",
     href: "/group/security-attendance",
     icon: Fingerprint,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("Attendance", "secure-attendance", [
         ["QR Attendance", "/attendance"],
@@ -362,7 +343,7 @@ export const navItems: NavItem[] = [
     label: "Student Services",
     href: "/group/student-services",
     icon: GraduationCap,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       { label: "Study Room", href: "/study-room" },
       { label: "Assignments", href: "/assignments" },
@@ -371,14 +352,14 @@ export const navItems: NavItem[] = [
     ],
   },
 
-  { label: "Parent Portal", href: "/parent-portal", icon: Smile, roles: ["super_admin"] },
+  { label: "Parent Portal", href: "/parent-portal", icon: Smile, roles: ["super_admin", "admin"] },
 
   // 7. Automations ------------------------------------------------------------
   {
     label: "Automations",
     href: "/group/automations",
     icon: MessageCircle,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("WhatsApp Automation", "automations-whatsapp", [
         ["Fee Reminder", "/automations/fee-reminder"],
@@ -406,7 +387,7 @@ export const navItems: NavItem[] = [
     label: "Reports & Analytics",
     href: "/group/reports-analytics",
     icon: BarChart3,
-    roles: ["super_admin"],
+    roles: ["super_admin", "admin"],
     children: [
       group("Operational Reports", "analytics-operational", [
         ["Admission Reports", "/reports/admission-reports"],
@@ -714,6 +695,12 @@ export const navItems: NavItem[] = [
 function canOpen(role: Role, href: string): boolean {
   // super_admin has unrestricted access to everything except the parent portal
   if (role === "super_admin") {
+    return href !== "/parent-portal";
+  }
+  // admin has same access as super_admin except System Settings and Parent Portal
+  if (role === "admin") {
+    const slug = moduleSlugFromPath(href);
+    if (slug === "settings" || slug === "system-settings") return false;
     return href !== "/parent-portal";
   }
   const slug = moduleSlugFromPath(href);

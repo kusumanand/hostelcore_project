@@ -86,11 +86,6 @@ export default function DataTable<T extends Record<string, unknown>>({
     downloadCSV(data as Record<string, unknown>[], filename);
   };
 
-  // Reset page when search changes
-  useMemo(() => {
-    setCurrentPage(1);
-  }, [search]);
-
   return (
     <div className="card p-4">
       {/* Header */}
@@ -110,7 +105,10 @@ export default function DataTable<T extends Record<string, unknown>>({
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder={searchPlaceholder}
                 className="pl-8 pr-3 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 w-48"
               />

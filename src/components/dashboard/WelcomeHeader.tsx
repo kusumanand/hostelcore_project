@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Moon, Sun,Mail, Zap, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import { Bell, Moon, Sun, Mail, Zap, ChevronDown } from "lucide-react";
 import { useTheme } from "@/lib/contexts/theme-context";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ROLE_LABELS } from "@/lib/config/roles";

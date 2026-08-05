@@ -55,7 +55,7 @@ export default function RaiseComplaintModal({ onClose }: { onClose: () => void }
           Raise Complaint
         </h3>
         <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-1 mb-5">
-          Report a complaint for your ward's room, mess, or hostel services.
+          Report a complaint for your ward&apos;s room, mess, or hostel services.
         </p>
 
         {submitted ? (

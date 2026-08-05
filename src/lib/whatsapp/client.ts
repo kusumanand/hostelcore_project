@@ -1,4 +1,4 @@
-import { WhatsAppConnectionStatus } from "./types";
+import { WhatsAppConnectionStatus, WhatsAppLog } from "./types";
 
 // In-memory store for WhatsApp connection state
 // In production, this would use a database or Redis
@@ -6,7 +6,7 @@ let connectionStatus: WhatsAppConnectionStatus = {
   connected: false,
 };
 
-let messageLog: any[] = [];
+let messageLog: WhatsAppLog[] = [];
 let qrCodeData: string | null = null;
 
 /**
@@ -44,8 +44,12 @@ export function setQRCode(qr: string | null) {
   qrCodeData = qr;
 }
 
-export function addLogEntry(entry: any) {
-  messageLog.unshift(entry);
+export function addLogEntry(entry: Omit<WhatsAppLog, "id">) {
+  const fullEntry: WhatsAppLog = {
+    ...entry,
+    id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  };
+  messageLog.unshift(fullEntry);
   // Keep only last 1000 entries
   if (messageLog.length > 1000) {
     messageLog = messageLog.slice(0, 1000);
