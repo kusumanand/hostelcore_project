@@ -572,4 +572,3 @@ function DetailField({ icon, label, value }: { icon: ReactNode; label: string; v
     </div>
   );
 }
-
