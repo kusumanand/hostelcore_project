@@ -95,42 +95,61 @@ export default function VacancyTrackingPage() {
   const [viewMode, setViewMode] = useState<"table" | "summary">("table");
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showAllotForm, setShowAllotForm] = useState(false);
+  const [allotBed, setAllotBed] = useState<Bed | null>(null);
+  const [beds, setBeds] = useState<Bed[]>(BEDS);
+  const [allotForm, setAllotForm] = useState({ residentName: "", residentId: "", allotmentDate: "" });
 
-  const totalBeds = BEDS.length;
-  const occupied = BEDS.filter((b) => b.status === "Occupied").length;
-  const available = BEDS.filter((b) => b.status === "Available").length;
-  const maintenance = BEDS.filter((b) => b.status === "Under Maintenance").length;
+  const openAllotForm = (bed: Bed) => {
+    setAllotBed(bed);
+    setAllotForm({ residentName: "", residentId: "", allotmentDate: "" });
+    setShowAllotForm(true);
+  };
+
+  const confirmAllot = () => {
+    if (allotBed) {
+      setBeds((prev) => prev.map((b) => b.id === allotBed.id ? { ...b, status: "Occupied", occupantName: allotForm.residentName || "New Resident", occupantId: allotForm.residentId || "STU-NEW" } : b));
+      setShowAllotForm(false);
+      setAllotBed(null);
+      setShowModal(false);
+    }
+  };
+
+  const totalBeds = beds.length;
+  const occupied = beds.filter((b) => b.status === "Occupied").length;
+  const available = beds.filter((b) => b.status === "Available").length;
+  const maintenance = beds.filter((b) => b.status === "Under Maintenance").length;
   const occupancyRate = Math.round((occupied / totalBeds) * 100);
 
-  const totalRevenue = BEDS.filter((b) => b.status === "Occupied").reduce((acc, b) => acc + b.monthlyRent, 0);
-  const potentialRevenue = BEDS.reduce((acc, b) => acc + b.monthlyRent, 0);
+  const totalRevenue = beds.filter((b) => b.status === "Occupied").reduce((acc, b) => acc + b.monthlyRent, 0);
+  const potentialRevenue = beds.reduce((acc, b) => acc + b.monthlyRent, 0);
 
   const blockStats = useMemo(() => {
     return blocks.map((block) => {
-      const blockBeds = BEDS.filter((b) => b.block === block);
+      const blockBeds = beds.filter((b) => b.block === block);
       const blockOccupied = blockBeds.filter((b) => b.status === "Occupied").length;
       const blockAvailable = blockBeds.filter((b) => b.status === "Available").length;
       return { block, total: blockBeds.length, occupied: blockOccupied, available: blockAvailable, rate: Math.round((blockOccupied / blockBeds.length) * 100) };
     });
-  }, []);
+  }, [beds]);
 
   const typeStats = useMemo(() => {
     const types: BedType[] = ["Lower", "Upper", "Single"];
     return types.map((type) => {
-      const typeBeds = BEDS.filter((b) => b.type === type);
+      const typeBeds = beds.filter((b) => b.type === type);
       const typeOccupied = typeBeds.filter((b) => b.status === "Occupied").length;
       return { type, total: typeBeds.length, occupied: typeOccupied, available: typeBeds.filter((b) => b.status === "Available").length, rate: Math.round((typeOccupied / typeBeds.length) * 100) };
     });
-  }, []);
+  }, [beds]);
 
   const filteredBeds = useMemo(() => {
-    return BEDS.filter((b) => {
+    return beds.filter((b) => {
       const matchesQuery = `${b.bedNumber} ${b.roomNumber} ${b.block} ${b.occupantName ?? ""} ${b.occupantId ?? ""}`.toLowerCase().includes(query.toLowerCase());
       const matchesStatus = filterStatus === "All" || b.status === filterStatus;
       const matchesBlock = filterBlock === "All" || b.block === filterBlock;
       return matchesQuery && matchesStatus && matchesBlock;
     });
-  }, [query, filterStatus, filterBlock]);
+  }, [query, filterStatus, filterBlock, beds]);
 
   const maxBlockTotal = Math.max(...blockStats.map((b) => b.total), 1);
 
@@ -240,7 +259,7 @@ export default function VacancyTrackingPage() {
               Available Beds Quick View
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {BEDS.filter((b) => b.status === "Available").map((bed) => (
+              {beds.filter((b) => b.status === "Available").map((bed) => (
                 <div key={bed.id} className="flex items-center gap-3 p-3 rounded-lg border border-emerald-100 bg-emerald-50/30 dark:border-emerald-800/30 dark:bg-emerald-900/10 cursor-pointer hover:shadow-sm transition" onClick={() => { setSelectedBed(bed); setShowModal(true); }}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-800/30 dark:text-emerald-300 text-[11px] font-bold">{bed.bedNumber.split("-").pop()}</span>
                   <div className="min-w-0 flex-1">
@@ -253,7 +272,7 @@ export default function VacancyTrackingPage() {
                   </div>
                 </div>
               ))}
-              {BEDS.filter((b) => b.status === "Available").length === 0 && (
+              {beds.filter((b) => b.status === "Available").length === 0 && (
                 <div className="col-span-full text-center py-8 text-sm text-slate-400">No beds available at the moment.</div>
               )}
             </div>
@@ -267,11 +286,11 @@ export default function VacancyTrackingPage() {
             </h3>
             <div className="space-y-2.5">
               {blockStats.map((bs) => {
-                const blockBeds = BEDS.filter((b) => b.block === bs.block);
+                const blockBeds = beds.filter((b) => b.block === bs.block);
                 const blockRevenue = blockBeds.filter((b) => b.status === "Occupied").reduce((acc, b) => acc + b.monthlyRent, 0);
                 const blockPotential = blockBeds.reduce((acc, b) => acc + b.monthlyRent, 0);
                 return (
-                  <MiniBar key={bs.block} label={bs.block} value={blockRevenue} max={Math.max(...blockStats.map((b) => BEDS.filter((bb) => bb.block === b.block).reduce((acc, bed) => acc + bed.monthlyRent, 0)), 1)} color="#4338CA" />
+                  <MiniBar key={bs.block} label={bs.block} value={blockRevenue} max={Math.max(...blockStats.map((b) => beds.filter((bb) => bb.block === b.block).reduce((acc, bed) => acc + bed.monthlyRent, 0)), 1)} color="#4338CA" />
                 );
               })}
             </div>
@@ -283,7 +302,7 @@ export default function VacancyTrackingPage() {
           <div className="p-4 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
             <div>
               <h2 className="text-[15px] font-semibold text-slate-800 dark:text-white">All Beds</h2>
-              <p className="mt-0.5 text-[12px] text-slate-500 dark:text-slate-400">{filteredBeds.length} of {BEDS.length} beds</p>
+              <p className="mt-0.5 text-[12px] text-slate-500 dark:text-slate-400">{filteredBeds.length} of {beds.length} beds</p>
             </div>
             <span className="text-[11px] text-slate-400 flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Available
@@ -337,7 +356,7 @@ export default function VacancyTrackingPage() {
                     <td className="px-4 py-3">
                       <button onClick={() => { setSelectedBed(b); setShowModal(true); }} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="View"><Eye size={14} className="text-slate-500" /></button>
                       {b.status === "Available" && (
-                        <button className="ml-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20 transition">Allot</button>
+                        <button onClick={() => openAllotForm(b)} className="ml-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20 transition">Allot</button>
                       )}
                     </td>
                   </tr>
@@ -388,8 +407,50 @@ export default function VacancyTrackingPage() {
                 </div>
               </div>
               {selectedBed.status === "Available" && (
-                <button className="w-full gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">Allot This Bed</button>
+                <button onClick={() => openAllotForm(selectedBed)} className="w-full gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">Allot This Bed</button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Allot Bed Form Modal */}
+      {showAllotForm && allotBed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Allot Bed {allotBed.bedNumber}</h3>
+              <button onClick={() => setShowAllotForm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><XCircle size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-navy-700/60">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg gold-gradient text-sm font-bold text-navy-950">{allotBed.bedNumber.split("-").pop()}</span>
+                <div>
+                  <h4 className="text-[14px] font-semibold text-slate-800 dark:text-white">{allotBed.bedNumber}</h4>
+                  <p className="text-[12px] text-slate-500">{allotBed.block} · Room {allotBed.roomNumber} · Floor {allotBed.floor}</p>
+                </div>
+                <span className="ml-auto inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Available</span>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Resident Name</label>
+                <input type="text" value={allotForm.residentName} onChange={(e) => setAllotForm((prev) => ({ ...prev, residentName: e.target.value }))} placeholder="e.g. Rahul K." className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Student ID</label>
+                <input type="text" value={allotForm.residentId} onChange={(e) => setAllotForm((prev) => ({ ...prev, residentId: e.target.value }))} placeholder="e.g. STU-2001" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Allotment Date</label>
+                <input type="date" value={allotForm.allotmentDate} onChange={(e) => setAllotForm((prev) => ({ ...prev, allotmentDate: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-navy-800/60">
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Monthly Rent</p>
+                <p className="text-[14px] font-semibold text-slate-700 dark:text-slate-200">₹{allotBed.monthlyRent.toLocaleString()}</p>
+              </div>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowAllotForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={confirmAllot} className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition"><CheckCircle2 size={14} /> Confirm Allotment</button>
             </div>
           </div>
         </div>

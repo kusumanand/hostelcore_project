@@ -19,6 +19,10 @@ export default function RegisterPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [hostelName, setHostelName] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleRegister = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -93,23 +97,31 @@ export default function RegisterPage() {
                 icon={<Phone size={18} />}
                 placeholder="Mobile Number"
                 type="tel"
+                value={phone}
+                onChange={setPhone}
               />
 
               <Input
                 icon={<Building2 size={18} />}
                 placeholder="Hostel Name"
+                value={hostelName}
+                onChange={setHostelName}
               />
 
               <Input
                 icon={<Lock size={18} />}
                 placeholder="Password"
                 type="password"
+                value={password}
+                onChange={setPassword}
               />
 
               <Input
                 icon={<Lock size={18} />}
                 placeholder="Confirm Password"
                 type="password"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
               />
 
               <div className="mt-2 md:col-span-2">
@@ -163,11 +175,8 @@ function Input({
         type={type}
         placeholder={placeholder}
         value={value ?? ""}
-        onChange={
-          onChange
-            ? (e) => onChange(e.target.value)
-            : undefined
-        }
+        onChange={(e) => onChange?.(e.target.value)}
+        readOnly={!onChange}
         className="h-12 w-full rounded-xl border border-gray-300 pl-12 pr-4 focus:border-[#D4A017] focus:outline-none focus:ring-2 focus:ring-[#D4A017]"
       />
     </div>

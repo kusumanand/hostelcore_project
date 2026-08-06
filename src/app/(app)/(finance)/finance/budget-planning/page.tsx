@@ -6,6 +6,7 @@ import {
   CalendarDays, Search, Printer, Download, RefreshCw,
   TrendingUp, TrendingDown, CheckCircle2, AlertTriangle,
   ChevronDown, ChevronRight, Building2, Wallet, Target,
+  Plus, XCircle,
 } from "lucide-react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -67,13 +68,16 @@ export default function BudgetPlanningPage() {
   const [department, setDepartment] = useState("All Departments");
   const [searchQuery, setSearchQuery] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [budgetItems, setBudgetItems] = useState<BudgetItem[]>(() => generateBudgetData());
+  const [newBudget, setNewBudget] = useState({ category: "", department: "Housekeeping", allocated: "" });
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 800);
     return () => clearTimeout(timer);
   }, []);
 
-  const data = useMemo(() => generateBudgetData(), []);
+  const data = budgetItems;
   const annualBudget = 6240000;
   const totalSpent = data.reduce((s, d) => s + d.spent, 0);
   const totalCommitted = data.reduce((s, d) => s + d.committed, 0);
@@ -94,6 +98,24 @@ export default function BudgetPlanningPage() {
     setLoading(true);
     setTimeout(() => setLoading(false), 600);
   }, []);
+
+  const handleCreateBudget = () => {
+    if (!newBudget.category || !newBudget.allocated) return;
+    const allocated = Number(newBudget.allocated);
+    const newId = "BUD-" + String(budgetItems.length + 1).padStart(2, "0");
+    setBudgetItems(prev => [...prev, {
+      id: newId,
+      category: newBudget.category,
+      allocated,
+      spent: 0,
+      committed: 0,
+      remaining: allocated,
+      status: "not-started",
+      department: newBudget.department,
+    }]);
+    setShowCreateModal(false);
+    setNewBudget({ category: "", department: "Housekeeping", allocated: "" });
+  };
 
   if (loading) {
     return (
@@ -141,6 +163,9 @@ export default function BudgetPlanningPage() {
         <button onClick={handlePrint} className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-navy-700/60 hover:border-gold/50 hover:shadow-sm transition-all text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-gold bg-white dark:bg-navy-900" title="Print"><Printer size={15} /><span className="hidden sm:inline">Print</span></button>
         <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-navy-700/60 hover:border-gold/50 hover:shadow-sm transition-all text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-gold bg-white dark:bg-navy-900" title="Export"><Download size={15} /><span className="hidden sm:inline">Export</span></button>
         <button onClick={handleRefresh} className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-navy-700/60 hover:border-gold/50 hover:shadow-sm transition-all text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:text-gold bg-white dark:bg-navy-900" title="Refresh"><RefreshCw size={15} /><span className="hidden sm:inline">Refresh</span></button>
+        <button onClick={() => setShowCreateModal(true)} className="flex items-center gap-2 px-4 py-2.5 rounded-xl gold-gradient text-navy-950 text-[13px] font-semibold shadow-sm hover:brightness-105 transition-all" title="Create Budget">
+          <Plus size={15} /><span className="hidden sm:inline">Create Budget</span>
+        </button>
       </div>
 
       {/* ─── KPI Cards ────────────────────────────────────────────────── */}
@@ -257,6 +282,44 @@ export default function BudgetPlanningPage() {
           </div>
         </div>
       </section>
+
+      {/* ─── Create Budget Modal ──────────────────────────────────────── */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Create Budget Line Item</h3>
+              <button onClick={() => setShowCreateModal(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><XCircle size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-xl p-4 border border-blue-100 dark:border-blue-800/30 flex items-start gap-3">
+                <Target size={16} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                <p className="text-[12px] text-slate-600 dark:text-slate-300">Add a new budget line item for the current financial year.</p>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Category Name</label>
+                <input value={newBudget.category} onChange={e => setNewBudget({ ...newBudget, category: e.target.value })} placeholder="e.g. Water Supply" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Department</label>
+                <select value={newBudget.department} onChange={e => setNewBudget({ ...newBudget, department: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200">
+                  {DEPARTMENTS.filter(d => d !== "All Departments").map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Allocated Amount (Rs)</label>
+                <input type="number" value={newBudget.allocated} onChange={e => setNewBudget({ ...newBudget, allocated: e.target.value })} placeholder="e.g. 500000" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200" />
+              </div>
+              <div className="flex gap-3 pt-3 border-t border-slate-100 dark:border-navy-700/60">
+                <button onClick={handleCreateBudget} className="flex-1 gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">
+                  <Plus size={16} className="inline mr-1" /> Create Budget
+                </button>
+                <button onClick={() => setShowCreateModal(false)} className="flex-1 border border-slate-200 text-slate-600 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:hover:bg-navy-700 transition">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─── Footer ────────────────────────────────────────────────────── */}
       <div className="text-center text-[12px] text-slate-400 dark:text-slate-500 pt-2 pb-1 print:mt-8">

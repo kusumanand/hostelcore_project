@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Building2, Plus, Search, Edit3, Trash2, Eye, X, MapPin, Layers, Users } from "lucide-react";
+import { Building2, Plus, Search, Edit3, Trash2, Eye, X, MapPin, Layers, Users, AlertTriangle } from "lucide-react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import StatCard from "@/components/ui/StatCard";
 import ProfileField from "@/components/ui/ProfileField";
@@ -43,27 +43,54 @@ export default function BuildingsPage() {
   const [selectedBld, setSelectedBld] = useState<Building>(BUILDINGS[0]);
   const [showDetail, setShowDetail] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [buildings, setBuildings] = useState<Building[]>(BUILDINGS);
+  const [editForm, setEditForm] = useState<Building>(BUILDINGS[0]);
+  const [deleteTarget, setDeleteTarget] = useState<Building | null>(null);
 
-  const totalRooms = BUILDINGS.reduce((acc, b) => acc + b.totalRooms, 0);
-  const totalBeds = BUILDINGS.reduce((acc, b) => acc + b.totalBeds, 0);
-  const occupiedBeds = BUILDINGS.reduce((acc, b) => acc + b.occupiedBeds, 0);
+  const totalRooms = buildings.reduce((acc, b) => acc + b.totalRooms, 0);
+  const totalBeds = buildings.reduce((acc, b) => acc + b.totalBeds, 0);
+  const occupiedBeds = buildings.reduce((acc, b) => acc + b.occupiedBeds, 0);
 
   const filtered = useMemo(() => {
-    return BUILDINGS.filter((b) => {
+    return buildings.filter((b) => {
       const mq = `${b.name} ${b.code} ${b.warden}`.toLowerCase().includes(query.toLowerCase());
       const ms = filterStatus === "All" || b.status === filterStatus;
       return mq && ms;
     });
-  }, [query, filterStatus]);
+  }, [query, filterStatus, buildings]);
 
   const occupPct = Math.round((occupiedBeds / totalBeds) * 100);
+
+  const openEditForm = (b: Building) => {
+    setEditForm({ ...b });
+    setShowEditForm(true);
+  };
+
+  const handleEditChange = (field: keyof Building, value: string | number) => {
+    setEditForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const saveEdit = () => {
+    setBuildings((prev) => prev.map((b) => (b.id === editForm.id ? editForm : b)));
+    setShowEditForm(false);
+  };
+
+  const confirmDelete = () => {
+    if (deleteTarget) {
+      setBuildings((prev) => prev.filter((b) => b.id !== deleteTarget.id));
+      setShowDeleteConfirm(false);
+      setDeleteTarget(null);
+    }
+  };
 
   return (
     <main className="flex-1 overflow-y-auto p-5 space-y-5">
       <WelcomeHeader subtitle="HostelCore · Hostel Management · Building Management" />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={<Building2 size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Buildings" value={String(BUILDINGS.length)} delta="All blocks" deltaTone="neutral" />
+        <StatCard icon={<Building2 size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Buildings" value={String(buildings.length)} delta="All blocks" deltaTone="neutral" />
         <StatCard icon={<Layers size={18} />} iconColor="#059669" iconBg="#E6F7EF" label="Total Rooms" value={String(totalRooms)} delta="Across all blocks" deltaTone="up" />
         <StatCard icon={<Users size={18} />} iconColor="#B6852A" iconBg="#FBF1DD" label="Total Beds" value={String(totalBeds)} delta={`${occupPct}% occupied`} deltaTone="neutral" />
         <StatCard icon={<MapPin size={18} />} iconColor="#DC2626" iconBg="#FEE2E2" label="Occupied Beds" value={String(occupiedBeds)} delta={`${totalBeds - occupiedBeds} available`} deltaTone="down" />
@@ -135,8 +162,8 @@ export default function BuildingsPage() {
                     <td className="px-4 py-3">
                       <div className="flex gap-1">
                         <button onClick={() => { setSelectedBld(b); setShowDetail(true); }} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="View"><Eye size={14} className="text-slate-500" /></button>
-                        <button className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="Edit"><Edit3 size={14} className="text-slate-500" /></button>
-                        <button className="rounded-lg border border-slate-200 p-1.5 hover:bg-rose-50 dark:border-navy-600 dark:hover:bg-rose-900/20 transition" title="Delete"><Trash2 size={14} className="text-rose-500" /></button>
+                        <button onClick={() => openEditForm(b)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="Edit"><Edit3 size={14} className="text-slate-500" /></button>
+                        <button onClick={() => { setDeleteTarget(b); setShowDeleteConfirm(true); }} className="rounded-lg border border-slate-200 p-1.5 hover:bg-rose-50 dark:border-navy-600 dark:hover:bg-rose-900/20 transition" title="Delete"><Trash2 size={14} className="text-rose-500" /></button>
                       </div>
                     </td>
                   </tr>
@@ -228,6 +255,89 @@ export default function BuildingsPage() {
             <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
               <button onClick={() => setShowAddForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
               <button onClick={() => setShowAddForm(false)} className="px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition">Create Block</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Block Modal */}
+      {showEditForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Edit Block</h3>
+              <button onClick={() => setShowEditForm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><X size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Block Name</label>
+                  <input type="text" value={editForm.name} onChange={(e) => handleEditChange("name", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Block Code</label>
+                  <input type="text" value={editForm.code} onChange={(e) => handleEditChange("code", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Floors</label>
+                  <input type="number" value={editForm.floors} onChange={(e) => handleEditChange("floors", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Rooms</label>
+                  <input type="number" value={editForm.totalRooms} onChange={(e) => handleEditChange("totalRooms", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Beds</label>
+                  <input type="number" value={editForm.totalBeds} onChange={(e) => handleEditChange("totalBeds", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Warden</label>
+                  <input type="text" value={editForm.warden} onChange={(e) => handleEditChange("warden", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Address</label>
+                <input type="text" value={editForm.address} onChange={(e) => handleEditChange("address", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</label>
+                <select value={editForm.status} onChange={(e) => handleEditChange("status", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                  <option value="Active">Active</option>
+                  <option value="Under Maintenance">Under Maintenance</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowEditForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={saveEdit} className="px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+                <AlertTriangle size={16} className="text-rose-500" /> Delete Block
+              </h3>
+              <button onClick={() => setShowDeleteConfirm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><X size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5">
+              <p className="text-[13px] text-slate-600 dark:text-slate-300">
+                Are you sure you want to delete <span className="font-semibold text-slate-800 dark:text-white">{deleteTarget.name}</span> ({deleteTarget.code})? This action cannot be undone.
+              </p>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowDeleteConfirm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={confirmDelete} className="px-4 py-2 text-[12px] font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition">Delete</button>
             </div>
           </div>
         </div>

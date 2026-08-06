@@ -15,6 +15,7 @@ import {
   Scale,
   FileWarning,
   Tag,
+  Trash2,
 } from "lucide-react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -54,7 +55,7 @@ const FINES: LateFineEntry[] = [
   { id: "LF-007", residentName: "Rohit Kumar", residentId: "RST-1007", room: "A-205", feeType: "Hostel Fee", dueDate: "09 Feb 2026", daysOverdue: 30, fineAmount: 1500, status: "Waived", paidOn: null },
 ];
 
-const RULES: FineRule[] = [
+const INITIAL_RULES: FineRule[] = [
   { id: "FR-01", name: "Hostel Fee Late Fine", feeType: "Hostel Fee", gracePeriod: 5, rateType: "Percentage", rateValue: 0.5, maxCap: 5000 },
   { id: "FR-02", name: "Mess Fee Late Fine", feeType: "Mess Fee", gracePeriod: 3, rateType: "Percentage", rateValue: 0.5, maxCap: 3000 },
   { id: "FR-03", name: "Electricity Late Fine", feeType: "Electricity", gracePeriod: 7, rateType: "Flat", rateValue: 50, maxCap: 500 },
@@ -77,6 +78,7 @@ export default function LateFinePage() {
   const [status, setStatus] = useState<FineStatus | "All">("All");
   const [showRule, setShowRule] = useState(false);
   const [newRule, setNewRule] = useState({ name: "", feeType: "Hostel Fee", gracePeriod: "5", rateType: "Percentage", rateValue: "0.5", maxCap: "5000" });
+  const [rules, setRules] = useState<FineRule[]>(INITIAL_RULES);
 
   const totalFines = useMemo(() => FINES.reduce((s, f) => s + f.fineAmount, 0), []);
   const collectedFines = useMemo(() => FINES.filter(f => f.status === "Paid").reduce((s, f) => s + f.fineAmount, 0), []);
@@ -91,8 +93,24 @@ export default function LateFinePage() {
 
   const handleCreateRule = () => {
     if (!newRule.name) return;
+    const newId = "FR-" + String(rules.length + 1).padStart(2, "0");
+    setRules(prev => [...prev, {
+      id: newId,
+      name: newRule.name,
+      feeType: newRule.feeType,
+      gracePeriod: Number(newRule.gracePeriod),
+      rateType: newRule.rateType as "Flat" | "Percentage",
+      rateValue: Number(newRule.rateValue),
+      maxCap: Number(newRule.maxCap),
+    }]);
     setShowRule(false);
     setNewRule({ name: "", feeType: "Hostel Fee", gracePeriod: "5", rateType: "Percentage", rateValue: "0.5", maxCap: "5000" });
+  };
+
+  const handleDeleteRule = (r: FineRule) => {
+    if (window.confirm(`Delete rule "${r.name}"? This will remove the fine rule permanently.`)) {
+      setRules(prev => prev.filter(x => x.id !== r.id));
+    }
   };
 
   return (
@@ -195,16 +213,19 @@ export default function LateFinePage() {
 
       {tab === "rules" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {RULES.map(r => (
+          {rules.map(r => (
             <div key={r.id} className="card p-5">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: "#FEE2E2", color: "#DC2626" }}>
                   <Scale size={22} />
                 </div>
-                <div>
-                  <h3 className="text-[14px] font-semibold text-slate-800 dark:text-white">{r.name}</h3>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-[14px] font-semibold text-slate-800 dark:text-white truncate">{r.name}</h3>
                   <p className="text-[11px] text-slate-400">{r.id} · {r.feeType}</p>
                 </div>
+                <button onClick={() => handleDeleteRule(r)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-rose-50 hover:border-rose-300 dark:border-navy-600 dark:hover:bg-rose-900/20 dark:hover:border-rose-800 transition shrink-0" title="Delete Rule">
+                  <Trash2 size={13} className="text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400" />
+                </button>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 rounded-lg bg-slate-50 dark:bg-navy-800/50 border border-slate-100 dark:border-navy-700/60">

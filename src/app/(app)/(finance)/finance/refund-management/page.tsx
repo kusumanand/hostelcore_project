@@ -62,21 +62,33 @@ export default function RefundManagementPage() {
   const [type, setType] = useState<RefundType | "All">("All");
   const [showAction, setShowAction] = useState(false);
   const [activeRefund, setActiveRefund] = useState<RefundRequest | null>(null);
+  const [actionType, setActionType] = useState<"approve" | "reject">("approve");
+  const [refunds, setRefunds] = useState<RefundRequest[]>(REFUNDS);
 
-  const totalRequested = useMemo(() => REFUNDS.filter(r => r.status === "Requested" || r.status === "Approved" || r.status === "Processing").reduce((s, r) => s + r.amount, 0), []);
-  const totalCompleted = useMemo(() => REFUNDS.filter(r => r.status === "Completed").reduce((s, r) => s + r.amount, 0), []);
-  const pendingCount = useMemo(() => REFUNDS.filter(r => r.status === "Requested").length, []);
-  const rejectedCount = useMemo(() => REFUNDS.filter(r => r.status === "Rejected").length, []);
+  const totalRequested = useMemo(() => refunds.filter(r => r.status === "Requested" || r.status === "Approved" || r.status === "Processing").reduce((s, r) => s + r.amount, 0), [refunds]);
+  const totalCompleted = useMemo(() => refunds.filter(r => r.status === "Completed").reduce((s, r) => s + r.amount, 0), [refunds]);
+  const pendingCount = useMemo(() => refunds.filter(r => r.status === "Requested").length, [refunds]);
+  const rejectedCount = useMemo(() => refunds.filter(r => r.status === "Rejected").length, [refunds]);
 
-  const filtered = useMemo(() => REFUNDS.filter(r => {
+  const filtered = useMemo(() => refunds.filter(r => {
     const m = (r.residentName + " " + r.residentId + " " + r.type + " " + r.reason).toLowerCase().includes(q.toLowerCase());
     const s = status === "All" || r.status === status;
     const t = type === "All" || r.type === type;
     return m && s && t;
-  }), [q, status, type]);
+  }), [q, status, type, refunds]);
 
-  const handleAction = () => {
+  const handleApprove = () => {
+    if (!activeRefund) return;
+    setRefunds(prev => prev.map(r => r.id === activeRefund.id ? { ...r, status: "Approved", processedOn: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) } : r));
     setShowAction(false);
+    setActiveRefund(null);
+  };
+
+  const handleReject = () => {
+    if (!activeRefund) return;
+    setRefunds(prev => prev.map(r => r.id === activeRefund.id ? { ...r, status: "Rejected", processedOn: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) } : r));
+    setShowAction(false);
+    setActiveRefund(null);
   };
 
   return (
@@ -171,10 +183,10 @@ export default function RefundManagementPage() {
                   <td className="px-4 py-3">
                     {(r.status === "Requested" || r.status === "Approved") && (
                       <div className="flex items-center gap-1.5">
-                        <button onClick={() => { setActiveRefund(r); setShowAction(true); }} className="flex items-center gap-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-900/30 transition">
+                        <button onClick={() => { setActionType("approve"); setActiveRefund(r); setShowAction(true); }} className="flex items-center gap-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-900/30 transition">
                           <ArrowDownLeft size={13} /> Approve
                         </button>
-                        <button onClick={() => { setActiveRefund(r); setShowAction(true); }} className="flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-900/30 transition">
+                        <button onClick={() => { setActionType("reject"); setActiveRefund(r); setShowAction(true); }} className="flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-900/30 transition">
                           <XCircle size={13} /> Reject
                         </button>
                       </div>
@@ -193,7 +205,7 @@ export default function RefundManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-md">
             <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
-              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Process Refund Request</h3>
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">{actionType === "approve" ? "Approve Refund Request" : "Reject Refund Request"}</h3>
               <button onClick={() => setShowAction(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><XCircle size={16} className="text-slate-500" /></button>
             </div>
             <div className="p-5 space-y-4">
@@ -232,9 +244,15 @@ export default function RefundManagementPage() {
                 <textarea rows={2} placeholder="Add approval notes..." className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200 resize-none" />
               </div>
               <div className="flex gap-3 pt-3 border-t border-slate-100 dark:border-navy-700/60">
-                <button onClick={handleAction} className="flex-1 gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">
-                  <CheckCircle2 size={16} className="inline mr-1" /> Approve Refund
-                </button>
+                {actionType === "approve" ? (
+                  <button onClick={handleApprove} className="flex-1 gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">
+                    <CheckCircle2 size={16} className="inline mr-1" /> Confirm Approval
+                  </button>
+                ) : (
+                  <button onClick={handleReject} className="flex-1 bg-rose-600 text-white text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:bg-rose-700 transition">
+                    <XCircle size={16} className="inline mr-1" /> Confirm Rejection
+                  </button>
+                )}
                 <button onClick={() => setShowAction(false)} className="flex-1 border border-slate-200 text-slate-600 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:hover:bg-navy-700 transition">Cancel</button>
               </div>
             </div>

@@ -76,20 +76,39 @@ export default function BedAvailabilityPage() {
   const [filterBlock, setFilterBlock] = useState<string>("All");
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showAllotForm, setShowAllotForm] = useState(false);
+  const [allotBed, setAllotBed] = useState<Bed | null>(null);
+  const [beds, setBeds] = useState<Bed[]>(BEDS);
+  const [allotForm, setAllotForm] = useState({ residentName: "", residentId: "", allotmentDate: "" });
 
-  const total = BEDS.length;
-  const occupied = BEDS.filter((b) => b.status === "Occupied").length;
-  const available = BEDS.filter((b) => b.status === "Available").length;
-  const maintenance = BEDS.filter((b) => b.status === "Under Maintenance").length;
+  const openAllotForm = (bed: Bed) => {
+    setAllotBed(bed);
+    setAllotForm({ residentName: "", residentId: "", allotmentDate: "" });
+    setShowAllotForm(true);
+  };
+
+  const confirmAllot = () => {
+    if (allotBed) {
+      setBeds((prev) => prev.map((b) => b.id === allotBed.id ? { ...b, status: "Occupied", occupantName: allotForm.residentName || "New Resident", occupantId: allotForm.residentId || "STU-NEW" } : b));
+      setShowAllotForm(false);
+      setAllotBed(null);
+      setShowModal(false);
+    }
+  };
+
+  const total = beds.length;
+  const occupied = beds.filter((b) => b.status === "Occupied").length;
+  const available = beds.filter((b) => b.status === "Available").length;
+  const maintenance = beds.filter((b) => b.status === "Under Maintenance").length;
 
   const filtered = useMemo(() => {
-    return BEDS.filter((b) => {
+    return beds.filter((b) => {
       const mq = `${b.bedNumber} ${b.roomNumber} ${b.block} ${b.occupantName ?? ""}`.toLowerCase().includes(query.toLowerCase());
       const ms = filterStatus === "All" || b.status === filterStatus;
       const mb = filterBlock === "All" || b.block === filterBlock;
       return mq && ms && mb;
     });
-  }, [query, filterStatus, filterBlock]);
+  }, [query, filterStatus, filterBlock, beds]);
 
   return (
     <main className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -113,7 +132,7 @@ export default function BedAvailabilityPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 mt-3">
-            {BEDS.filter((b) => b.status === "Available").map((bed) => (
+            {beds.filter((b) => b.status === "Available").map((bed) => (
               <button key={bed.id} onClick={() => { setSelectedBed(bed); setShowModal(true); }} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 dark:border-emerald-700/30 dark:bg-emerald-900/10 dark:text-emerald-300 dark:hover:bg-emerald-900/20 transition">
                 <BedDouble size={12} />{bed.bedNumber} <span className="text-emerald-400">·</span> ₹{bed.monthlyRent.toLocaleString()}
               </button>
@@ -174,7 +193,7 @@ export default function BedAvailabilityPage() {
                   <td className="px-4 py-3"><span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusColors[b.status]}`}>{b.status === "Available" ? <CheckCircle2 size={12} /> : b.status === "Occupied" ? <Users size={12} /> : <Wrench size={12} />}{b.status}</span></td>
                   <td className="px-4 py-3">
                     <button onClick={() => { setSelectedBed(b); setShowModal(true); }} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><Eye size={14} className="text-slate-500" /></button>
-                    {b.status === "Available" && <button className="ml-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20 transition">Allot</button>}
+                    {b.status === "Available" && <button onClick={() => openAllotForm(b)} className="ml-1 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700/30 dark:text-emerald-300 dark:hover:bg-emerald-900/20 transition">Allot</button>}
                   </td>
                 </tr>
               ))}
@@ -206,7 +225,49 @@ export default function BedAvailabilityPage() {
                 {selectedBed.occupantId && <div><p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Student ID</p><p className="text-[13px] text-slate-700 dark:text-slate-200 mt-1">{selectedBed.occupantId}</p></div>}
               </div>
               <div><p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Amenities</p><div className="flex flex-wrap gap-1.5">{selectedBed.amenities.map((a) => (<span key={a} className="inline-flex rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300 px-2.5 py-1 text-[10px] font-semibold">{a}</span>))}</div></div>
-              {selectedBed.status === "Available" && <button className="w-full gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">Allot This Bed</button>}
+              {selectedBed.status === "Available" && <button onClick={() => openAllotForm(selectedBed)} className="w-full gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">Allot This Bed</button>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Allot Bed Form Modal */}
+      {showAllotForm && allotBed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Allot Bed {allotBed.bedNumber}</h3>
+              <button onClick={() => setShowAllotForm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><XCircle size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-navy-700/60">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg gold-gradient text-sm font-bold text-navy-950">{allotBed.bedNumber.split("-").pop()}</span>
+                <div>
+                  <h4 className="text-[14px] font-semibold text-slate-800 dark:text-white">{allotBed.bedNumber}</h4>
+                  <p className="text-[12px] text-slate-500">{allotBed.block} · Room {allotBed.roomNumber} · Floor {allotBed.floor}</p>
+                </div>
+                <span className="ml-auto inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Available</span>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Resident Name</label>
+                <input type="text" value={allotForm.residentName} onChange={(e) => setAllotForm((prev) => ({ ...prev, residentName: e.target.value }))} placeholder="e.g. Rahul K." className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Student ID</label>
+                <input type="text" value={allotForm.residentId} onChange={(e) => setAllotForm((prev) => ({ ...prev, residentId: e.target.value }))} placeholder="e.g. STU-2001" className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Allotment Date</label>
+                <input type="date" value={allotForm.allotmentDate} onChange={(e) => setAllotForm((prev) => ({ ...prev, allotmentDate: e.target.value }))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-navy-800/60">
+                <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Monthly Rent</p>
+                <p className="text-[14px] font-semibold text-slate-700 dark:text-slate-200">₹{allotBed.monthlyRent.toLocaleString()}</p>
+              </div>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowAllotForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={confirmAllot} className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition"><CheckCircle2 size={14} /> Confirm Allotment</button>
             </div>
           </div>
         </div>

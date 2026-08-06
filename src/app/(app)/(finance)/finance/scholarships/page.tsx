@@ -13,6 +13,8 @@ import {
   Users,
   FileCheck2,
   AlertTriangle,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -41,7 +43,15 @@ const AWARDS: ScholarshipAward[] = [
   { id: "SCH-007", residentName: "Sneha Patel", residentId: "RST-1002", course: "B.Sc Nursing 2nd Year", scholarshipName: "Minority Scholarship", amount: 18000, awardedOn: "12 Feb 2026", disbursedOn: null, status: "Pending" },
 ];
 
-const SCHOLARSHIPS = [
+interface ScholarshipProgram {
+  id: string;
+  name: string;
+  description: string;
+  amount: number;
+  slots: number;
+}
+
+const INITIAL_PROGRAMS: ScholarshipProgram[] = [
   { id: "SL-01", name: "Merit Scholarship", description: "For students with CGPA above 8.5", amount: 25000, slots: 10 },
   { id: "SL-02", name: "Need-Based Aid", description: "For economically weaker students", amount: 15000, slots: 15 },
   { id: "SL-03", name: "Sports Scholarship", description: "For state/national level athletes", amount: 12000, slots: 5 },
@@ -67,11 +77,17 @@ export default function ScholarshipsPage() {
   const [showAward, setShowAward] = useState(false);
   const [newAward, setNewAward] = useState({ residentId: "", scholarshipName: "", amount: "" });
 
+  // ─── Scholarship Program CRUD state ───────────────────────────────
+  const [programs, setPrograms] = useState<ScholarshipProgram[]>(INITIAL_PROGRAMS);
+  const [showProgramModal, setShowProgramModal] = useState(false);
+  const [editingProgram, setEditingProgram] = useState<ScholarshipProgram | null>(null);
+  const [programForm, setProgramForm] = useState({ name: "", description: "", amount: "", slots: "" });
+
   const totalDisbursed = useMemo(() => AWARDS.filter(a => a.status === "Disbursed").reduce((s, a) => s + a.amount, 0), []);
   const totalApproved = useMemo(() => AWARDS.filter(a => a.status === "Approved").reduce((s, a) => s + a.amount, 0), []);
   const pendingCount = useMemo(() => AWARDS.filter(a => a.status === "Pending").length, []);
   const totalAwards = useMemo(() => AWARDS.length, []);
-  const programBudget = useMemo(() => SCHOLARSHIPS.reduce((s, p) => s + p.amount * p.slots, 0), []);
+  const programBudget = useMemo(() => programs.reduce((s, p) => s + p.amount * p.slots, 0), [programs]);
 
   const filtered = useMemo(() => AWARDS.filter(a => {
     const m = (a.residentName + " " + a.residentId + " " + a.scholarshipName).toLowerCase().includes(q.toLowerCase());
@@ -83,6 +99,40 @@ export default function ScholarshipsPage() {
     if (!newAward.residentId || !newAward.scholarshipName || !newAward.amount) return;
     setShowAward(false);
     setNewAward({ residentId: "", scholarshipName: "", amount: "" });
+  };
+
+  // ─── Program CRUD handlers ────────────────────────────────────────
+  const openCreateProgram = () => {
+    setEditingProgram(null);
+    setProgramForm({ name: "", description: "", amount: "", slots: "" });
+    setShowProgramModal(true);
+  };
+
+  const openEditProgram = (p: ScholarshipProgram) => {
+    setEditingProgram(p);
+    setProgramForm({ name: p.name, description: p.description, amount: String(p.amount), slots: String(p.slots) });
+    setShowProgramModal(true);
+  };
+
+  const handleSaveProgram = () => {
+    if (!programForm.name || !programForm.amount || !programForm.slots) return;
+    const amount = Number(programForm.amount);
+    const slots = Number(programForm.slots);
+    if (editingProgram) {
+      setPrograms(prev => prev.map(p => p.id === editingProgram.id ? { ...p, name: programForm.name, description: programForm.description, amount, slots } : p));
+    } else {
+      const newId = "SL-" + String(programs.length + 1).padStart(2, "0");
+      setPrograms(prev => [...prev, { id: newId, name: programForm.name, description: programForm.description, amount, slots }]);
+    }
+    setShowProgramModal(false);
+    setEditingProgram(null);
+    setProgramForm({ name: "", description: "", amount: "", slots: "" });
+  };
+
+  const handleDeleteProgram = (p: ScholarshipProgram) => {
+    if (window.confirm(`Delete "${p.name}"? This will remove the scholarship program permanently.`)) {
+      setPrograms(prev => prev.filter(x => x.id !== p.id));
+    }
   };
 
   return (
@@ -125,6 +175,11 @@ export default function ScholarshipsPage() {
           {tab === "awards" && (
             <button onClick={() => setShowAward(true)} className="ml-auto flex items-center gap-2 gold-gradient text-navy-950 text-[12px] font-semibold px-4 py-2 rounded-lg hover:brightness-105 transition">
               <Plus size={16} /> Award Scholarship
+            </button>
+          )}
+          {tab === "programs" && (
+            <button onClick={openCreateProgram} className="ml-auto flex items-center gap-2 gold-gradient text-navy-950 text-[12px] font-semibold px-4 py-2 rounded-lg hover:brightness-105 transition">
+              <Plus size={16} /> Create Program
             </button>
           )}
         </div>
@@ -186,7 +241,7 @@ export default function ScholarshipsPage() {
 
       {tab === "programs" && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {SCHOLARSHIPS.map(p => {
+          {programs.map(p => {
             const awarded = AWARDS.filter(a => a.scholarshipName === p.name).length;
             const filled = Math.round((awarded / p.slots) * 100);
             return (
@@ -195,9 +250,17 @@ export default function ScholarshipsPage() {
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: "#E7F8F5", color: "#0D9488" }}>
                     <GraduationCap size={22} />
                   </div>
-                  <div>
-                    <h3 className="text-[14px] font-semibold text-slate-800 dark:text-white">{p.name}</h3>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-[14px] font-semibold text-slate-800 dark:text-white truncate">{p.name}</h3>
                     <p className="text-[11px] text-slate-400">{p.id}</p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button onClick={() => openEditProgram(p)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 hover:border-gold/50 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="Edit Program">
+                      <Pencil size={13} className="text-slate-500 dark:text-slate-400" />
+                    </button>
+                    <button onClick={() => handleDeleteProgram(p)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-rose-50 hover:border-rose-300 dark:border-navy-600 dark:hover:bg-rose-900/20 dark:hover:border-rose-800 transition" title="Delete Program">
+                      <Trash2 size={13} className="text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400" />
+                    </button>
                   </div>
                 </div>
                 <p className="text-[12px] text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{p.description}</p>
@@ -260,7 +323,7 @@ export default function ScholarshipsPage() {
                 <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Scholarship Program</label>
                 <select value={newAward.scholarshipName} onChange={e => setNewAward({ ...newAward, scholarshipName: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200">
                   <option value="">Select program...</option>
-                  {SCHOLARSHIPS.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+                  {programs.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
                 </select>
               </div>
               <div>
@@ -272,6 +335,48 @@ export default function ScholarshipsPage() {
                   <Plus size={16} className="inline mr-1" /> Award
                 </button>
                 <button onClick={() => setShowAward(false)} className="flex-1 border border-slate-200 text-slate-600 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:hover:bg-navy-700 transition">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create / Edit Program Modal */}
+      {showProgramModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">{editingProgram ? "Edit Scholarship Program" : "Create Scholarship Program"}</h3>
+              <button onClick={() => setShowProgramModal(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><XCircle size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="bg-teal-50/50 dark:bg-teal-900/10 rounded-xl p-4 border border-teal-100 dark:border-teal-800/30 flex items-start gap-3">
+                <GraduationCap size={16} className="text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+                <p className="text-[12px] text-slate-600 dark:text-slate-300">{editingProgram ? "Update the scholarship program details below." : "Create a new scholarship program with the details below."}</p>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Program Name</label>
+                <input value={programForm.name} onChange={e => setProgramForm({ ...programForm, name: e.target.value })} placeholder="e.g. Merit Scholarship" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Description</label>
+                <textarea rows={2} value={programForm.description} onChange={e => setProgramForm({ ...programForm, description: e.target.value })} placeholder="Describe eligibility criteria..." className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200 resize-none" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Amount (Rs)</label>
+                  <input type="number" value={programForm.amount} onChange={e => setProgramForm({ ...programForm, amount: e.target.value })} placeholder="e.g. 25000" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Slots</label>
+                  <input type="number" value={programForm.slots} onChange={e => setProgramForm({ ...programForm, slots: e.target.value })} placeholder="e.g. 10" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-[12px] outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-700 dark:text-slate-200" />
+                </div>
+              </div>
+              <div className="flex gap-3 pt-3 border-t border-slate-100 dark:border-navy-700/60">
+                <button onClick={handleSaveProgram} className="flex-1 gold-gradient text-navy-950 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:brightness-105 transition">
+                  <Plus size={16} className="inline mr-1" /> {editingProgram ? "Save Changes" : "Create Program"}
+                </button>
+                <button onClick={() => setShowProgramModal(false)} className="flex-1 border border-slate-200 text-slate-600 text-[13px] font-semibold px-4 py-2.5 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:hover:bg-navy-700 transition">Cancel</button>
               </div>
             </div>
           </div>

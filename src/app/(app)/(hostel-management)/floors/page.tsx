@@ -106,21 +106,48 @@ export default function FloorsPage() {
   const [selectedFloor, setSelectedFloor] = useState<Floor>(FLOORS[0]);
   const [showDetail, setShowDetail] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [floors, setFloors] = useState<Floor[]>(FLOORS);
+  const [editForm, setEditForm] = useState<Floor>(FLOORS[0]);
+  const [deleteTarget, setDeleteTarget] = useState<Floor | null>(null);
 
-  const blocks = Array.from(new Set(FLOORS.map((f) => f.block)));
-  const totalCapacity = FLOORS.reduce((acc, f) => acc + f.capacity, 0);
-  const totalBeds = FLOORS.reduce((acc, f) => acc + f.totalBeds, 0);
-  const occupiedBeds = FLOORS.reduce((acc, f) => acc + f.occupiedBeds, 0);
-  const underMaint = FLOORS.filter((f) => f.status === "Under Maintenance" || f.maintenanceStatus === "Needs Repair").length;
+  const blocks = Array.from(new Set(floors.map((f) => f.block)));
+  const totalCapacity = floors.reduce((acc, f) => acc + f.capacity, 0);
+  const totalBeds = floors.reduce((acc, f) => acc + f.totalBeds, 0);
+  const occupiedBeds = floors.reduce((acc, f) => acc + f.occupiedBeds, 0);
+  const underMaint = floors.filter((f) => f.status === "Under Maintenance" || f.maintenanceStatus === "Needs Repair").length;
 
   const filtered = useMemo(() => {
-    return FLOORS.filter((f) => {
+    return floors.filter((f) => {
       const mq = `${f.floorName} ${f.block} ${f.warden} ${f.floorNumber}`.toLowerCase().includes(query.toLowerCase());
       const ms = filterStatus === "All" || f.status === filterStatus;
       const mb = filterBlock === "All" || f.block === filterBlock;
       return mq && ms && mb;
     });
-  }, [query, filterStatus, filterBlock]);
+  }, [query, filterStatus, filterBlock, floors]);
+
+  const openEditForm = (f: Floor) => {
+    setEditForm({ ...f });
+    setShowEditForm(true);
+  };
+
+  const handleEditChange = (field: keyof Floor, value: string | number | boolean) => {
+    setEditForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const saveEdit = () => {
+    setFloors((prev) => prev.map((f) => (f.id === editForm.id ? editForm : f)));
+    setShowEditForm(false);
+  };
+
+  const confirmDelete = () => {
+    if (deleteTarget) {
+      setFloors((prev) => prev.filter((f) => f.id !== deleteTarget.id));
+      setShowDeleteConfirm(false);
+      setDeleteTarget(null);
+    }
+  };
 
   const occupPct = Math.round((occupiedBeds / totalBeds) * 100);
 
@@ -130,7 +157,7 @@ export default function FloorsPage() {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <StatCard icon={<Layers size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Floors" value={String(FLOORS.length)} delta="All floors" deltaTone="neutral" />
+        <StatCard icon={<Layers size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Floors" value={String(floors.length)} delta="All floors" deltaTone="neutral" />
         <StatCard icon={<Users size={18} />} iconColor="#059669" iconBg="#E6F7EF" label="Total Capacity" value={String(totalCapacity)} delta="Total bed capacity" deltaTone="up" />
         <StatCard icon={<Users size={18} />} iconColor="#B6852A" iconBg="#FBF1DD" label="Occupied Beds" value={String(occupiedBeds)} delta={`${occupPct}% occupancy`} deltaTone="neutral" />
         <StatCard icon={<CheckCircle2 size={18} />} iconColor="#059669" iconBg="#E6F7EF" label="Available Beds" value={String(totalBeds - occupiedBeds)} delta="Ready for allotment" deltaTone="up" />
@@ -251,12 +278,14 @@ export default function FloorsPage() {
                           <Eye size={14} className="text-slate-500" />
                         </button>
                         <button
+                          onClick={() => openEditForm(f)}
                           className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"
                           title="Edit"
                         >
                           <Edit3 size={14} className="text-slate-500" />
                         </button>
                         <button
+                          onClick={() => { setDeleteTarget(f); setShowDeleteConfirm(true); }}
                           className="rounded-lg border border-slate-200 p-1.5 hover:bg-rose-50 dark:border-navy-600 dark:hover:bg-rose-900/20 transition"
                           title="Delete"
                         >
@@ -549,6 +578,112 @@ export default function FloorsPage() {
               >
                 Create Floor
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Floor Modal */}
+      {showEditForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Edit Floor</h3>
+              <button onClick={() => setShowEditForm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><X size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Floor Number</label>
+                  <input type="number" value={editForm.floorNumber} onChange={(e) => handleEditChange("floorNumber", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Floor Name</label>
+                  <input type="text" value={editForm.floorName} onChange={(e) => handleEditChange("floorName", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Block</label>
+                  <select value={editForm.block} onChange={(e) => handleEditChange("block", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                    {blocks.map((b) => (<option key={b} value={b}>{b}</option>))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Capacity</label>
+                  <input type="number" value={editForm.capacity} onChange={(e) => handleEditChange("capacity", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Warden</label>
+                <input type="text" value={editForm.warden} onChange={(e) => handleEditChange("warden", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</label>
+                  <select value={editForm.status} onChange={(e) => handleEditChange("status", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                    <option value="Active">Active</option>
+                    <option value="Under Maintenance">Under Maintenance</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Maintenance</label>
+                  <select value={editForm.maintenanceStatus} onChange={(e) => handleEditChange("maintenanceStatus", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Repair">Needs Repair</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Cleaning Schedule</label>
+                <input type="text" value={editForm.cleaningSchedule} onChange={(e) => handleEditChange("cleaningSchedule", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Emergency Exit Info</label>
+                <textarea rows={2} value={editForm.emergencyExitInfo} onChange={(e) => handleEditChange("emergencyExitInfo", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200 resize-none" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Restricted Access</label>
+                <div className="mt-1 flex items-center gap-3">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" checked={editForm.restrictedAccess} onChange={() => handleEditChange("restrictedAccess", true)} className="text-gold focus:ring-gold" />
+                    <span className="text-[12px] text-slate-700 dark:text-slate-200">Yes - Restricted</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" checked={!editForm.restrictedAccess} onChange={() => handleEditChange("restrictedAccess", false)} className="text-gold focus:ring-gold" />
+                    <span className="text-[12px] text-slate-700 dark:text-slate-200">No - Open Access</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowEditForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={saveEdit} className="px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-md">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white flex items-center gap-2">
+                <AlertTriangle size={16} className="text-rose-500" /> Delete Floor
+              </h3>
+              <button onClick={() => setShowDeleteConfirm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><X size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5">
+              <p className="text-[13px] text-slate-600 dark:text-slate-300">
+                Are you sure you want to delete <span className="font-semibold text-slate-800 dark:text-white">{deleteTarget.floorName}</span> ({deleteTarget.blockCode}-{deleteTarget.floorNumber})? This action cannot be undone.
+              </p>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowDeleteConfirm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={confirmDelete} className="px-4 py-2 text-[12px] font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition">Delete</button>
             </div>
           </div>
         </div>

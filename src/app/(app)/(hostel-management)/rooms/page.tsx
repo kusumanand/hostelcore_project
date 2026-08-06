@@ -55,29 +55,46 @@ export default function RoomsPage() {
   const [filterBlock, setFilterBlock] = useState<string>("All");
   const [selectedRoom, setSelectedRoom] = useState<Room>(ROOMS[0]);
   const [showDetail, setShowDetail] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [rooms, setRooms] = useState<Room[]>(ROOMS);
+  const [editForm, setEditForm] = useState<Room>(ROOMS[0]);
 
-  const blocks = Array.from(new Set(ROOMS.map((r) => r.block)));
-  const available = ROOMS.filter((r) => r.status === "Available").length;
-  const full = ROOMS.filter((r) => r.status === "Full").length;
+  const blocks = Array.from(new Set(rooms.map((r) => r.block)));
+  const available = rooms.filter((r) => r.status === "Available").length;
+  const full = rooms.filter((r) => r.status === "Full").length;
 
   const filtered = useMemo(() => {
-    return ROOMS.filter((r) => {
+    return rooms.filter((r) => {
       const mq = `${r.roomNumber} ${r.block}`.toLowerCase().includes(query.toLowerCase());
       const ms = filterStatus === "All" || r.status === filterStatus;
       const mb = filterBlock === "All" || r.block === filterBlock;
       return mq && ms && mb;
     });
-  }, [query, filterStatus, filterBlock]);
+  }, [query, filterStatus, filterBlock, rooms]);
+
+  const openEditForm = (r: Room) => {
+    setEditForm({ ...r });
+    setShowEditForm(true);
+  };
+
+  const handleEditChange = (field: keyof Room, value: string | number) => {
+    setEditForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const saveEdit = () => {
+    setRooms((prev) => prev.map((r) => (r.id === editForm.id ? editForm : r)));
+    setShowEditForm(false);
+  };
 
   return (
     <main className="flex-1 overflow-y-auto p-5 space-y-5">
       <WelcomeHeader subtitle="HostelCore · Hostel Management · Room Management" />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={<DoorOpen size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Rooms" value={String(ROOMS.length)} delta="All rooms" deltaTone="neutral" />
+        <StatCard icon={<DoorOpen size={18} />} iconColor="#4338CA" iconBg="#EEF0FD" label="Total Rooms" value={String(rooms.length)} delta="All rooms" deltaTone="neutral" />
         <StatCard icon={<Users size={18} />} iconColor="#059669" iconBg="#E6F7EF" label="Available" value={String(available)} delta="Ready to occupy" deltaTone="up" />
         <StatCard icon={<Users size={18} />} iconColor="#B6852A" iconBg="#FBF1DD" label="Full" value={String(full)} delta="Completely occupied" deltaTone="neutral" />
-        <StatCard icon={<BedDouble size={18} />} iconColor="#DC2626" iconBg="#FEE2E2" label="Occupied Beds" value={String(ROOMS.reduce((a, r) => a + r.occupiedBeds, 0))} delta={`${ROOMS.reduce((a, r) => a + r.totalBeds, 0)} total`} deltaTone="down" />
+        <StatCard icon={<BedDouble size={18} />} iconColor="#DC2626" iconBg="#FEE2E2" label="Occupied Beds" value={String(rooms.reduce((a, r) => a + r.occupiedBeds, 0))} delta={`${rooms.reduce((a, r) => a + r.totalBeds, 0)} total`} deltaTone="down" />
       </div>
 
       <section className="card overflow-hidden">
@@ -136,7 +153,7 @@ export default function RoomsPage() {
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
                       <button onClick={() => { setSelectedRoom(r); setShowDetail(true); }} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="View"><Eye size={14} className="text-slate-500" /></button>
-                      <button className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="Edit"><Edit3 size={14} className="text-slate-500" /></button>
+                      <button onClick={() => openEditForm(r)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition" title="Edit"><Edit3 size={14} className="text-slate-500" /></button>
                     </div>
                   </td>
                 </tr>
@@ -192,6 +209,75 @@ export default function RoomsPage() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Room Modal */}
+      {showEditForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-navy-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto">
+            <div className="p-5 border-b border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+              <h3 className="text-[15px] font-semibold text-slate-800 dark:text-white">Edit Room {editForm.roomNumber}</h3>
+              <button onClick={() => setShowEditForm(false)} className="rounded-lg border border-slate-200 p-1.5 hover:bg-slate-100 dark:border-navy-600 dark:hover:bg-navy-700 transition"><X size={16} className="text-slate-500" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Room Number</label>
+                  <input type="text" value={editForm.roomNumber} onChange={(e) => handleEditChange("roomNumber", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Block</label>
+                  <select value={editForm.block} onChange={(e) => handleEditChange("block", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                    {blocks.map((b) => (<option key={b} value={b}>{b}</option>))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Floor</label>
+                  <input type="number" value={editForm.floor} onChange={(e) => handleEditChange("floor", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Room Type</label>
+                  <select value={editForm.type} onChange={(e) => handleEditChange("type", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                    <option value="Single">Single</option>
+                    <option value="Double">Double</option>
+                    <option value="Triple">Triple</option>
+                    <option value="Dormitory (4)">Dormitory (4)</option>
+                    <option value="Dormitory (6)">Dormitory (6)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Beds</label>
+                  <input type="number" value={editForm.totalBeds} onChange={(e) => handleEditChange("totalBeds", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Monthly Rent (&#x20B9;)</label>
+                  <input type="number" value={editForm.monthlyRent} onChange={(e) => handleEditChange("monthlyRent", Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</label>
+                <select value={editForm.status} onChange={(e) => handleEditChange("status", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200">
+                  <option value="Available">Available</option>
+                  <option value="Partially Occupied">Partially Occupied</option>
+                  <option value="Full">Full</option>
+                  <option value="Under Maintenance">Under Maintenance</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Last Cleaned</label>
+                <input type="text" value={editForm.lastCleaned} onChange={(e) => handleEditChange("lastCleaned", e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none focus:border-gold dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200" />
+              </div>
+            </div>
+            <div className="p-5 border-t border-slate-100 dark:border-navy-700/60 flex gap-3 justify-end">
+              <button onClick={() => setShowEditForm(false)} className="px-4 py-2 text-[12px] font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 dark:border-navy-600 dark:text-slate-300 dark:hover:bg-navy-800 transition">Cancel</button>
+              <button onClick={saveEdit} className="px-4 py-2 text-[12px] font-semibold gold-gradient text-navy-950 rounded-lg hover:brightness-105 transition">Save Changes</button>
             </div>
           </div>
         </div>
