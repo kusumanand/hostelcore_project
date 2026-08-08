@@ -687,7 +687,8 @@ export const navItems: NavItem[] = [
     icon: Smile,
     roles: ["parent"],
     children: [
-      { label: "Parent Portal", href:"/parent-portal", icon: Smile, section: "oveview"}
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, section: "Overview" },
+      { label: "Parent Portal", href: "/parent-portal", icon: Smile, section: "Overview"}
     ],
   },
 ];

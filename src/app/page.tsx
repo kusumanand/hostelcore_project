@@ -42,7 +42,10 @@ import {
   Layers,
   Award,
   Activity,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { useTheme } from "@/lib/contexts/theme-context";
 
 /* ------------------------------------------------------------------ */
 /*  Data Definitions                                                   */
@@ -58,10 +61,10 @@ const NAV_LINKS = [
 ];
 
 const METRICS = [
-  { icon: GraduationCap, value: "1,500+", label: "Active Students", color: "text-amber-400", bg: "from-amber-500/10 to-yellow-500/5" },
-  { icon: Building2, value: "500+", label: "Hostels Powered", color: "text-sky-400", bg: "from-sky-500/10 to-blue-500/5" },
-  { icon: TrendingUp, value: "99.4%", label: "Fee Recovery Rate", color: "text-emerald-400", bg: "from-emerald-500/10 to-teal-500/5" },
-  { icon: ShieldCheck, value: "24/7", label: "Automated Safety", color: "text-rose-400", bg: "from-rose-500/10 to-pink-500/5" },
+  { icon: GraduationCap, value: "1,500+", label: "Active Students", color: "text-amber-600 dark:text-amber-400", bg: "from-amber-500/10 to-yellow-500/5" },
+  { icon: Building2, value: "500+", label: "Hostels Powered", color: "text-sky-600 dark:text-sky-400", bg: "from-sky-500/10 to-blue-500/5" },
+  { icon: TrendingUp, value: "99.4%", label: "Fee Recovery Rate", color: "text-emerald-600 dark:text-emerald-400", bg: "from-emerald-500/10 to-teal-500/5" },
+  { icon: ShieldCheck, value: "24/7", label: "Automated Safety", color: "text-rose-600 dark:text-rose-400", bg: "from-rose-500/10 to-pink-500/5" },
 ];
 
 const FEATURE_CATEGORIES = [
@@ -79,7 +82,7 @@ const FEATURES = [
     title: "Smart Drag & Drop Allocation",
     desc: "Auto-assign beds based on student year, branch, or roommate preferences. Real-time 2D vacancy map with instantaneous bed transfers.",
     gradient: "from-blue-500/20 via-cyan-500/10 to-transparent",
-    iconBg: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    iconBg: "bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30",
     badge: "Automated",
     stat: "99.8% Occupancy Accuracy",
   },
@@ -89,7 +92,7 @@ const FEATURES = [
     title: "WhatsApp Automated Billing",
     desc: "Send fee breakdowns, overdue payment alerts, and automated PDF receipts directly to students and parents via WhatsApp API.",
     gradient: "from-amber-500/20 via-yellow-500/10 to-transparent",
-    iconBg: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    iconBg: "bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30",
     badge: "High ROI",
     stat: "3x Faster Recovery",
   },
@@ -99,7 +102,7 @@ const FEATURES = [
     title: "Biometric Face Scan Gate",
     desc: "Instant facial recognition attendance at hostel gates. Curfew breach alerts sent directly to chief warden mobile devices.",
     gradient: "from-emerald-500/20 via-teal-500/10 to-transparent",
-    iconBg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
     badge: "Real-Time",
     stat: "0.2s Scan Latency",
   },
@@ -109,7 +112,7 @@ const FEATURES = [
     title: "Mess & QR Meal Counter",
     desc: "Plan weekly menus, scan QR coupons at food counters, and eliminate kitchen wastage with predictive headcount analytics.",
     gradient: "from-orange-500/20 via-amber-500/10 to-transparent",
-    iconBg: "bg-orange-500/20 text-orange-400 border-orange-500/30",
+    iconBg: "bg-orange-500/10 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/30",
     badge: "Zero Waste",
     stat: "35% Food Saved",
   },
@@ -119,7 +122,7 @@ const FEATURES = [
     title: "1-Tap Emergency SOS Alert",
     desc: "Students trigger emergency panic signals with instant location data. Broadcast emergency push notifications campus-wide.",
     gradient: "from-rose-500/20 via-pink-500/10 to-transparent",
-    iconBg: "bg-rose-500/20 text-rose-400 border-rose-500/30",
+    iconBg: "bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30",
     badge: "24/7 Guard",
     stat: "< 3 Sec Dispatch",
   },
@@ -129,19 +132,19 @@ const FEATURES = [
     title: "Executive Revenue Analytics",
     desc: "Live ledger reports, room occupancy distribution, maintenance expense trackers, and audit-ready financial balance sheets.",
     gradient: "from-violet-500/20 via-purple-500/10 to-transparent",
-    iconBg: "bg-violet-500/20 text-violet-400 border-violet-500/30",
+    iconBg: "bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 border-violet-500/30",
     badge: "Audit Ready",
     stat: "100% Digital Ledger",
   },
 ];
 
 const INITIAL_ROOMS = [
-  { id: "101", block: "Block A", beds: 3, occupied: 3, student: "Aarav Sharma", status: "Full", badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
-  { id: "102", block: "Block A", beds: 3, occupied: 2, student: "Rohan Verma", status: "1 Bed Left", badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
-  { id: "103", block: "Block A", beds: 2, occupied: 0, student: "Vacant", status: "Vacant", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
-  { id: "201", block: "Block B", beds: 4, occupied: 4, student: "Vikram Singh", status: "Full", badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
-  { id: "202", block: "Block B", beds: 4, occupied: 3, student: "Dev Patel", status: "1 Bed Left", badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
-  { id: "203", block: "Block B", beds: 2, occupied: 1, student: "Kabir Mehta", status: "1 Bed Left", badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+  { id: "101", block: "Block A", beds: 3, occupied: 3, student: "Aarav Sharma", status: "Full", badgeBg: "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/40" },
+  { id: "102", block: "Block A", beds: 3, occupied: 2, student: "Rohan Verma", status: "1 Bed Left", badgeBg: "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40" },
+  { id: "103", block: "Block A", beds: 2, occupied: 0, student: "Vacant", status: "Vacant", badgeBg: "bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/40" },
+  { id: "201", block: "Block B", beds: 4, occupied: 4, student: "Vikram Singh", status: "Full", badgeBg: "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/40" },
+  { id: "202", block: "Block B", beds: 4, occupied: 3, student: "Dev Patel", status: "1 Bed Left", badgeBg: "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40" },
+  { id: "203", block: "Block B", beds: 2, occupied: 1, student: "Kabir Mehta", status: "1 Bed Left", badgeBg: "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40" },
 ];
 
 const PORTALS = [
@@ -272,6 +275,7 @@ const FAQ_ITEMS = [
 /* ------------------------------------------------------------------ */
 
 export default function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"dashboard" | "rooms" | "whatsapp" | "gate">("dashboard");
@@ -306,10 +310,10 @@ export default function LandingPage() {
                 : `${r.beds - nextOccupied} Bed Left`;
           const nextBadgeBg =
             nextOccupied === r.beds
-              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+              ? "bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/40"
               : nextOccupied === 0
-                ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
-                : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+                ? "bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/40"
+                : "bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40";
           const updated = { ...r, occupied: nextOccupied, status: nextStatus, badgeBg: nextBadgeBg };
           if (selectedRoom?.id === roomId) setSelectedRoom(updated);
           return updated;
@@ -325,13 +329,10 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070b19] text-slate-100 overflow-x-hidden selection:bg-amber-500/30 font-sans">
-      {/* ============================================================ */}
-      {/* HEADER NAVBAR WITH SMOOTH BACKDROP                           */}
-      {/* ============================================================ */}
+    <div className="min-h-screen bg-slate-50 dark:bg-[#070b19] text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-x-hidden selection:bg-amber-500/30 font-sans">
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${scrolled
-          ? "bg-[#070b19]/90 backdrop-blur-xl border-b border-slate-800/80 py-3 shadow-2xl shadow-black/50"
+          ? "bg-white/90 dark:bg-[#070b19]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 py-3 shadow-lg dark:shadow-2xl dark:shadow-black/50"
           : "bg-transparent py-5"
           }`}
       >
@@ -341,10 +342,10 @@ export default function LandingPage() {
               <Building2 className="w-5.5 h-5.5 text-slate-950" />
             </span>
             <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-white leading-none">
-                Hostel<span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Core</span>
+              <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                Hostel<span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Core</span>
               </span>
-              <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mt-1">
+              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest mt-1">
                 Campus OS
               </span>
             </div>
@@ -356,17 +357,28 @@ export default function LandingPage() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-semibold text-slate-300 hover:text-amber-400 transition-colors duration-300 relative py-1 hover:after:w-full after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-amber-400 after:transition-all after:duration-300"
+                className="text-sm font-semibold text-slate-700 hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400 transition-colors duration-300 relative py-1 hover:after:w-full after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-amber-500 dark:after:bg-amber-400 after:transition-all after:duration-300"
               >
                 {link.label}
               </a>
             ))}
           </div>
 
-          <div className="hidden md:flex items-center gap-3.5">
+          <div className="hidden md:flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 flex items-center justify-center"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4.5 h-4.5 text-amber-400" />
+              ) : (
+                <Moon className="w-4.5 h-4.5 text-slate-700" />
+              )}
+            </button>
             <Link
               href="/login"
-              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white border border-slate-700/80 hover:border-amber-400 hover:text-amber-400 transition-all duration-300"
+              className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700/80 hover:border-amber-500 hover:text-amber-600 dark:hover:border-amber-400 dark:hover:text-amber-400 transition-all duration-300"
             >
               Sign In
             </Link>
@@ -380,7 +392,7 @@ export default function LandingPage() {
           </div>
 
           <button
-            className="md:hidden p-2 rounded-xl text-white hover:bg-slate-800/80 transition"
+            className="md:hidden p-2 rounded-xl text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -390,22 +402,33 @@ export default function LandingPage() {
         {/* Mobile menu dropdown */}
         <div
           className={`md:hidden overflow-hidden transition-all duration-500 ${mobileOpen ? "max-h-96 opacity-100 py-5" : "max-h-0 opacity-0"
-            } bg-[#0a0f24] border-b border-slate-800 px-6 space-y-3 mt-3`}
+            } bg-white dark:bg-[#0a0f24] border-b border-slate-200 dark:border-slate-800 px-6 space-y-3 mt-3`}
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="block text-sm font-semibold text-slate-200 hover:text-amber-400 py-2 transition"
+              className="block text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 py-2 transition"
             >
               {link.label}
             </a>
           ))}
-          <div className="pt-2 flex gap-3">
+          <div className="pt-2 flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center justify-center"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-700" />
+              )}
+            </button>
             <Link
               href="/login"
-              className="flex-1 text-center py-2.5 rounded-xl text-sm font-bold border border-slate-700 text-white"
+              className="flex-1 text-center py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white"
             >
               Log In
             </Link>
@@ -419,29 +442,27 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* ============================================================ */}
-      {/* HERO SECTION WITH FLUID GRADIENTS                            */}
-      {/* ============================================================ */}
-      <section className="relative pt-32 sm:pt-40 pb-20 overflow-hidden bg-gradient-to-b from-[#070b19] via-[#0b122c] to-[#070b19]">
+      {/* Hero Section */}
+      <section className="relative pt-24 sm:pt-28 pb-6 overflow-hidden bg-gradient-to-b from-slate-100 via-amber-50/40 to-slate-50 dark:from-[#070b19] dark:via-[#0b122c] dark:to-[#070b19]">
         {/* Glowing Background Orbs */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none animate-pulse" />
-        <div className="absolute top-40 right-10 w-[450px] h-[450px] bg-blue-500/10 rounded-full blur-[160px] pointer-events-none" />
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-amber-500/10 dark:bg-amber-500/10 rounded-full blur-[140px] pointer-events-none animate-pulse" />
+        <div className="absolute top-40 right-10 w-[450px] h-[450px] bg-blue-500/10 dark:bg-blue-500/10 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
           <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/80 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-8 shadow-xl">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 dark:bg-slate-900/80 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-bold uppercase tracking-wider mb-4 shadow-md dark:shadow-xl">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping" />
               ✨ HostelCore 3.0 — The Campus Operating System
             </div>
 
-            <h1 className="text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
+            <h1 className="text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
               The Smartest Way to{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent inline-block">
+              <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent inline-block">
                 Run Your Campus Hostel
               </span>
             </h1>
 
-            <p className="mt-6 text-base sm:text-xl text-slate-300 leading-relaxed max-w-3xl mx-auto">
+            <p className="mt-6 text-base sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mx-auto">
               Automate room allocations, WhatsApp fee billing, biometric gate attendance, mess dining logistics, and emergency SOS alerts from one unified platform.
             </p>
 
@@ -455,23 +476,23 @@ export default function LandingPage() {
               </Link>
               <a
                 href="#command-center"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold text-white bg-slate-900/80 border border-slate-700/80 hover:border-amber-400 hover:text-amber-400 transition-all duration-300 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold text-slate-800 dark:text-white bg-white/90 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700/80 hover:border-amber-500 hover:text-amber-600 dark:hover:border-amber-400 dark:hover:text-amber-400 transition-all duration-300 flex items-center justify-center gap-2 shadow-sm"
               >
-                <Sparkles className="w-5 h-5 text-amber-400" />
+                <Sparkles className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                 Try Command Simulator
               </a>
             </div>
 
-            {/* Quick Metrics Bar (No blank boxes!) */}
-            <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            {/* Quick Metrics Bar */}
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
               {METRICS.map((stat) => (
                 <div
                   key={stat.label}
-                  className={`p-5 rounded-2xl bg-gradient-to-b ${stat.bg} border border-slate-800 hover:border-amber-500/40 transition-all duration-300 text-center shadow-lg`}
+                  className={`p-5 rounded-2xl bg-white dark:bg-gradient-to-b ${stat.bg} border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-all duration-300 text-center shadow-md dark:shadow-lg`}
                 >
                   <stat.icon className={`w-6 h-6 mx-auto ${stat.color}`} />
-                  <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-white">{stat.value}</div>
-                  <div className="text-xs font-semibold text-slate-300 mt-1">{stat.label}</div>
+                  <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{stat.value}</div>
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -480,26 +501,26 @@ export default function LandingPage() {
           {/* ============================================================ */}
           {/* INTERACTIVE COMMAND CENTER (FLUID TRANSITIONS, NO BLANK BOX)  */}
           {/* ============================================================ */}
-          <div id="command-center" className="mt-16 max-w-5xl mx-auto">
-            <div className="rounded-3xl bg-slate-950 border border-slate-800/90 shadow-2xl overflow-hidden backdrop-blur-xl">
+          <div id="command-center" className="mt-8 max-w-5xl mx-auto">
+            <div className="rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 shadow-2xl overflow-hidden backdrop-blur-xl">
               {/* Window Bar Header */}
-              <div className="px-6 py-4 bg-[#0a0f24] border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div className="px-6 py-4 bg-slate-100 dark:bg-[#0a0f24] border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-rose-500" />
                   <span className="w-3 h-3 rounded-full bg-amber-500" />
                   <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                  <span className="ml-3 text-xs font-mono text-slate-400 hidden sm:inline">
+                  <span className="ml-3 text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
                     live-dashboard.hostelcore.com
                   </span>
                 </div>
 
                 {/* Tab Switcher */}
-                <div className="flex items-center gap-1 bg-[#060914] p-1.5 rounded-xl border border-slate-800 text-xs font-semibold">
+                <div className="flex items-center gap-1 bg-slate-200/80 dark:bg-[#060914] p-1.5 rounded-xl border border-slate-300 dark:border-slate-800 text-xs font-semibold">
                   <button
                     onClick={() => setActiveTab("dashboard")}
                     className={`px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1.5 ${activeTab === "dashboard"
                       ? "bg-amber-400 text-slate-950 font-bold shadow-md"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     <BarChart3 className="w-3.5 h-3.5" /> Executive KPI
@@ -508,7 +529,7 @@ export default function LandingPage() {
                     onClick={() => setActiveTab("rooms")}
                     className={`px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1.5 ${activeTab === "rooms"
                       ? "bg-amber-400 text-slate-950 font-bold shadow-md"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     <BedDouble className="w-3.5 h-3.5" /> Interactive Rooms
@@ -517,7 +538,7 @@ export default function LandingPage() {
                     onClick={() => setActiveTab("whatsapp")}
                     className={`px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1.5 ${activeTab === "whatsapp"
                       ? "bg-amber-400 text-slate-950 font-bold shadow-md"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     <Send className="w-3.5 h-3.5" /> WhatsApp Billing
@@ -526,7 +547,7 @@ export default function LandingPage() {
                     onClick={() => setActiveTab("gate")}
                     className={`px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1.5 ${activeTab === "gate"
                       ? "bg-amber-400 text-slate-950 font-bold shadow-md"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     <ShieldCheck className="w-3.5 h-3.5" /> Gate Biometric
@@ -535,64 +556,64 @@ export default function LandingPage() {
               </div>
 
               {/* LIVE SIMULATOR CONTENT */}
-              <div className="p-6 sm:p-8 bg-[#090d1f] text-slate-200 transition-all duration-500">
+              <div className="p-6 sm:p-8 bg-slate-50 dark:bg-[#090d1f] text-slate-800 dark:text-slate-200 transition-all duration-500">
                 {activeTab === "dashboard" && (
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-md">
-                        <span className="text-xs text-slate-400">Fee Dues Collected</span>
-                        <div className="text-xl font-bold text-amber-400 mt-1">₹24,80,000</div>
-                        <span className="text-[11px] text-emerald-400 mt-1 block">✓ 98.4% Recovered</span>
+                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Fee Dues Collected</span>
+                        <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">₹24,80,000</div>
+                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 block">✓ 98.4% Recovered</span>
                       </div>
-                      <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-md">
-                        <span className="text-xs text-slate-400">Total Occupancy</span>
-                        <div className="text-xl font-bold text-white mt-1">482 / 500</div>
-                        <span className="text-[11px] text-sky-400 mt-1 block">96.4% Beds Full</span>
+                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Total Occupancy</span>
+                        <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">482 / 500</div>
+                        <span className="text-[11px] text-sky-600 dark:text-sky-400 mt-1 block">96.4% Beds Full</span>
                       </div>
-                      <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-md">
-                        <span className="text-xs text-slate-400">Present In Campus</span>
-                        <div className="text-xl font-bold text-emerald-400 mt-1">475 Verified</div>
-                        <span className="text-[11px] text-slate-400 mt-1 block">7 Out on Leave Pass</span>
+                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Present In Campus</span>
+                        <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">475 Verified</div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">7 Out on Leave Pass</span>
                       </div>
-                      <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-md">
-                        <span className="text-xs text-slate-400">Pending Tickets</span>
-                        <div className="text-xl font-bold text-amber-300 mt-1">2 Tickets</div>
-                        <span className="text-[11px] text-slate-400 mt-1 block">Technician Assigned</span>
+                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-md">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">Pending Tickets</span>
+                        <div className="text-xl font-bold text-amber-600 dark:text-amber-300 mt-1">2 Tickets</div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 block">Technician Assigned</span>
                       </div>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-                      <div className="flex justify-between items-center text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+                      <div className="flex justify-between items-center text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                         <span>Hostel Block Occupancy Distribution</span>
-                        <span className="text-amber-400 flex items-center gap-1.5">
+                        <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Live Sync Active
                         </span>
                       </div>
                       <div className="space-y-3">
                         <div>
-                          <div className="flex justify-between text-xs text-slate-300 mb-1">
+                          <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
                             <span>Block A (Senior Boys Hostel)</span>
-                            <span className="font-bold text-amber-400">98% (196/200)</span>
+                            <span className="font-bold text-amber-600 dark:text-amber-400">98% (196/200)</span>
                           </div>
-                          <div className="h-2.5 bg-slate-950 rounded-full overflow-hidden">
+                          <div className="h-2.5 bg-slate-200 dark:bg-slate-950 rounded-full overflow-hidden">
                             <div className="h-full bg-amber-400 rounded-full transition-all duration-500" style={{ width: "98%" }} />
                           </div>
                         </div>
                         <div>
-                          <div className="flex justify-between text-xs text-slate-300 mb-1">
+                          <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
                             <span>Block B (Junior Boys Hostel)</span>
-                            <span className="font-bold text-emerald-400">94% (188/200)</span>
+                            <span className="font-bold text-emerald-600 dark:text-emerald-400">94% (188/200)</span>
                           </div>
-                          <div className="h-2.5 bg-slate-950 rounded-full overflow-hidden">
+                          <div className="h-2.5 bg-slate-200 dark:bg-slate-950 rounded-full overflow-hidden">
                             <div className="h-full bg-emerald-400 rounded-full transition-all duration-500" style={{ width: "94%" }} />
                           </div>
                         </div>
                         <div>
-                          <div className="flex justify-between text-xs text-slate-300 mb-1">
+                          <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
                             <span>Block C (Girls Wing)</span>
-                            <span className="font-bold text-sky-400">98% (98/100)</span>
+                            <span className="font-bold text-sky-600 dark:text-sky-400">98% (98/100)</span>
                           </div>
-                          <div className="h-2.5 bg-slate-950 rounded-full overflow-hidden">
+                          <div className="h-2.5 bg-slate-200 dark:bg-slate-950 rounded-full overflow-hidden">
                             <div className="h-full bg-sky-400 rounded-full transition-all duration-500" style={{ width: "98%" }} />
                           </div>
                         </div>
@@ -604,8 +625,8 @@ export default function LandingPage() {
                 {activeTab === "rooms" && (
                   <div className="space-y-6">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-300 font-medium">💡 Click any room below to simulate live bed reservation toggle:</span>
-                      <span className="text-amber-400 font-bold">Interactive Room Floorplan</span>
+                      <span className="text-slate-700 dark:text-slate-300 font-medium">💡 Click any room below to simulate live bed reservation toggle:</span>
+                      <span className="text-amber-600 dark:text-amber-400 font-bold">Interactive Room Floorplan</span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -616,15 +637,15 @@ export default function LandingPage() {
                           className={`p-4 rounded-xl border cursor-pointer transition-all duration-300 hover:scale-[1.03] ${room.badgeBg}`}
                         >
                           <div className="flex justify-between items-start">
-                            <span className="font-bold text-base text-white">Room {room.id}</span>
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-700">
+                            <span className="font-bold text-base text-slate-900 dark:text-white">Room {room.id}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700">
                               {room.block}
                             </span>
                           </div>
                           <div className="mt-2 text-xs font-semibold">
                             Beds: {room.occupied} / {room.beds} Occupied
                           </div>
-                          <div className="mt-1 text-[11px] text-slate-300">
+                          <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
                             Resident: {room.student}
                           </div>
                           <div className="mt-2 text-[10px] font-bold uppercase tracking-wider">
@@ -635,10 +656,10 @@ export default function LandingPage() {
                     </div>
 
                     {selectedRoom && (
-                      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+                      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs shadow-sm">
                         <div>
-                          <span className="text-slate-400 block text-[10px]">SELECTED ROOM DETAILS</span>
-                          <span className="text-white font-bold text-sm">
+                          <span className="text-slate-500 dark:text-slate-400 block text-[10px]">SELECTED ROOM DETAILS</span>
+                          <span className="text-slate-900 dark:text-white font-bold text-sm">
                             Room {selectedRoom.id} • {selectedRoom.block} • Status: {selectedRoom.status}
                           </span>
                         </div>
@@ -656,13 +677,13 @@ export default function LandingPage() {
                 {activeTab === "whatsapp" && (
                   <div className="grid sm:grid-cols-2 gap-6 items-center">
                     <div className="space-y-4">
-                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block">
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
                         Automated WhatsApp Reminders
                       </span>
-                      <h3 className="text-2xl font-bold text-white">
+                      <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Dispatch Bills & Receipts Instantly
                       </h3>
-                      <p className="text-sm text-slate-300 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         No manual paperwork or phone calls. Send automated PDF fee receipts and instant UPI payment links directly to student & parent WhatsApp numbers.
                       </p>
 
@@ -677,31 +698,31 @@ export default function LandingPage() {
                     </div>
 
                     {/* Simulated Phone UI */}
-                    <div className="p-5 rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl max-w-sm mx-auto w-full">
-                      <div className="flex items-center gap-3 pb-3 border-b border-slate-800 text-xs">
+                    <div className="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm mx-auto w-full">
+                      <div className="flex items-center gap-3 pb-3 border-b border-slate-200 dark:border-slate-800 text-xs">
                         <div className="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center">
                           HC
                         </div>
                         <div>
-                          <div className="font-bold text-white">HostelCore Official API</div>
-                          <div className="text-emerald-400 text-[10px]">Verified Business Account</div>
+                          <div className="font-bold text-slate-900 dark:text-white">HostelCore Official API</div>
+                          <div className="text-emerald-600 dark:text-emerald-400 text-[10px]">Verified Business Account</div>
                         </div>
                       </div>
 
-                      <div className="mt-4 p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 space-y-2">
-                        <p className="font-bold text-amber-400">Dear Student / Parent,</p>
+                      <div className="mt-4 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 space-y-2">
+                        <p className="font-bold text-amber-600 dark:text-amber-400">Dear Student / Parent,</p>
                         <p>Hostel Fee Receipt for <strong>Semester 2 (Room 304, Block A)</strong> is ready.</p>
-                        <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">
+                        <div className="p-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-700 dark:text-slate-300">
                           Total Dues: ₹18,500<br />
                           Due Date: 10th Aug 2026<br />
                           Status: Pending
                         </div>
                         {waSent ? (
-                          <div className="p-2 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold text-center border border-emerald-500/40 animate-bounce">
+                          <div className="p-2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold text-center border border-emerald-500/40 animate-bounce">
                             ⚡ WhatsApp Payment Alert Delivered!
                           </div>
                         ) : (
-                          <div className="text-[10px] text-slate-400 italic">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 italic">
                             Click the button on the left to trigger live notification!
                           </div>
                         )}
@@ -712,39 +733,39 @@ export default function LandingPage() {
 
                 {activeTab === "gate" && (
                   <div className="space-y-4">
-                    <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-between">
+                    <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center justify-between">
                       <span className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
                         Biometric Gate Stream — 4 Gates Online
                       </span>
                       <span>0.2s Facial Scan Latency</span>
                     </div>
 
                     <div className="space-y-2.5">
-                      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs shadow-sm">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center">
                             ✓
                           </div>
                           <div>
-                            <div className="font-bold text-white">Aarav Sharma (Block A, Room 101)</div>
-                            <div className="text-slate-400">Facial Scan Verified • Main Gate 1 Check-In</div>
+                            <div className="font-bold text-slate-900 dark:text-white">Aarav Sharma (Block A, Room 101)</div>
+                            <div className="text-slate-500 dark:text-slate-400">Facial Scan Verified • Main Gate 1 Check-In</div>
                           </div>
                         </div>
-                        <span className="font-mono text-slate-400">08:42:15 PM</span>
+                        <span className="font-mono text-slate-500 dark:text-slate-400">08:42:15 PM</span>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs shadow-sm">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold flex items-center justify-center">
                             QR
                           </div>
                           <div>
-                            <div className="font-bold text-white">Visitor: S. K. Mehta (Parent)</div>
-                            <div className="text-slate-400">Digital QR Pass Approved by Warden • Gate 2 Entry</div>
+                            <div className="font-bold text-slate-900 dark:text-white">Visitor: S. K. Mehta (Parent)</div>
+                            <div className="text-slate-500 dark:text-slate-400">Digital QR Pass Approved by Warden • Gate 2 Entry</div>
                           </div>
                         </div>
-                        <span className="font-mono text-slate-400">08:38:00 PM</span>
+                        <span className="font-mono text-slate-500 dark:text-slate-400">08:38:00 PM</span>
                       </div>
                     </div>
                   </div>
@@ -758,32 +779,32 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* FEATURE GRID SECTION WITH CATEGORY FILTERS                   */}
       {/* ============================================================ */}
-      <section id="features" className="py-24 bg-[#070b19] relative">
+      <section id="features" className="py-8 bg-slate-50 dark:bg-[#070b19] relative">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30">
+          <div className="text-center max-w-3xl mx-auto mb-6">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
               Comprehensive Modules
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white mt-5">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-5">
               Everything Your Hostel Needs,{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 In One Unified Platform
               </span>
             </h2>
-            <p className="text-slate-300 mt-4 text-base sm:text-lg leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-300 mt-4 text-base sm:text-lg leading-relaxed">
               Replaces disconnected paper registers and spreadsheets with intelligent automated workflows.
             </p>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex flex-wrap justify-center gap-2.5 mb-12">
+          <div className="flex flex-wrap justify-center gap-2.5 mb-6">
             {FEATURE_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ${selectedCategory === cat.id
                   ? "bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/20 scale-105"
-                  : "bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-400/40"
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400/40 shadow-sm"
                   }`}
               >
                 {cat.label}
@@ -791,34 +812,34 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Feature Cards Grid (No blank boxes!) */}
+          {/* Feature Cards Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredFeatures.map((feature) => (
               <div
                 key={feature.title}
-                className="group relative p-7 rounded-2xl bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-slate-800/90 hover:border-amber-500/50 transition-all duration-500 shadow-xl flex flex-col justify-between hover:-translate-y-1.5"
+                className="group relative p-7 rounded-2xl bg-white dark:bg-gradient-to-b dark:from-slate-900/90 dark:to-slate-950/90 border border-slate-200 dark:border-slate-800/90 hover:border-amber-500/50 transition-all duration-500 shadow-md dark:shadow-xl flex flex-col justify-between hover:-translate-y-1.5"
               >
                 <div>
                   <div className="flex justify-between items-center">
                     <div className={`p-3 rounded-xl border ${feature.iconBg}`}>
                       <feature.icon className="w-6 h-6" />
                     </div>
-                    <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest px-2.5 py-1 rounded-full bg-slate-950 border border-amber-500/30">
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-950 border border-amber-500/30">
                       {feature.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white mt-6 group-hover:text-amber-400 transition-colors duration-300">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-6 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-300">
                     {feature.title}
                   </h3>
-                  <p className="text-sm text-slate-300 mt-3 leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
                     {feature.desc}
                   </p>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold">
-                  <span className="text-emerald-400">{feature.stat}</span>
-                  <span className="text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300">
+                <div className="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs font-bold">
+                  <span className="text-emerald-600 dark:text-emerald-400">{feature.stat}</span>
+                  <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300">
                     Explore <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>
@@ -831,15 +852,15 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* ROLE PORTALS SHOWCASE                                        */}
       {/* ============================================================ */}
-      <section id="portals" className="py-24 bg-[#0b122c] relative">
+      <section id="portals" className="py-8 bg-slate-100/80 dark:bg-[#0b122c] relative">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30">
+          <div className="text-center max-w-3xl mx-auto mb-6">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
               Role-Based Access
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white mt-5">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-5">
               Customized Workspaces For{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 Every Campus Role
               </span>
             </h2>
@@ -852,8 +873,8 @@ export default function LandingPage() {
                   key={portal.id}
                   onClick={() => setActivePortal(portal.id)}
                   className={`p-5 rounded-2xl border cursor-pointer transition-all duration-300 ${activePortal === portal.id
-                    ? "bg-slate-950 border-amber-400 shadow-xl shadow-amber-500/10 -translate-x-1"
-                    : "bg-slate-950/40 border-slate-800 hover:bg-slate-950/80"
+                    ? "bg-white dark:bg-slate-950 border-amber-500 shadow-xl shadow-amber-500/10 -translate-x-1"
+                    : "bg-white/60 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-950/80"
                     }`}
                 >
                   <div className="flex items-center gap-4">
@@ -861,8 +882,8 @@ export default function LandingPage() {
                       <portal.icon className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-base">{portal.role}</h4>
-                      <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{portal.title}</p>
+                      <h4 className="font-bold text-slate-900 dark:text-white text-base">{portal.role}</h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{portal.title}</p>
                     </div>
                   </div>
                 </div>
@@ -875,28 +896,28 @@ export default function LandingPage() {
                 return (
                   <div
                     key={portal.id}
-                    className="p-8 sm:p-10 rounded-3xl bg-slate-950 border border-slate-800 space-y-6 shadow-2xl relative overflow-hidden transition-all duration-500"
+                    className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-6 shadow-2xl relative overflow-hidden transition-all duration-500"
                   >
-                    <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                       <Sparkles className="w-4 h-4" /> Workspace Capabilities
                     </div>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                       {portal.role}: {portal.title}
                     </h3>
-                    <p className="text-slate-300 text-base leading-relaxed">
+                    <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed">
                       {portal.desc}
                     </p>
 
                     <div className="space-y-3 pt-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                         Included Tools & Workflow Features:
                       </span>
                       {portal.features.map((feat, idx) => (
                         <div
                           key={idx}
-                          className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold text-white flex items-center gap-3"
+                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-3 shadow-sm"
                         >
-                          <CheckCircle2 className="w-5 h-5 text-amber-400 flex-shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0" />
                           <span>{feat}</span>
                         </div>
                       ))}
@@ -912,39 +933,39 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* COMPARISON MATRIX                                            */}
       {/* ============================================================ */}
-      <section id="comparison" className="py-24 bg-[#0b122c] relative">
+      <section id="comparison" className="py-8 bg-slate-100/80 dark:bg-[#0b122c] relative">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30">
+          <div className="text-center max-w-3xl mx-auto mb-6">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
               Why HostelCore
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white mt-5">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-5">
               Traditional Methods vs{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 HostelCore
               </span>
             </h2>
           </div>
 
-          <div className="max-w-4xl mx-auto rounded-3xl bg-slate-950 border border-slate-800 overflow-hidden shadow-2xl">
-            <div className="grid grid-cols-12 bg-[#060a17] text-white p-5 font-bold text-sm border-b border-slate-800">
+          <div className="max-w-4xl mx-auto rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl">
+            <div className="grid grid-cols-12 bg-slate-100 dark:bg-[#060a17] text-slate-900 dark:text-white p-5 font-bold text-sm border-b border-slate-200 dark:border-slate-800">
               <div className="col-span-4">Feature Area</div>
-              <div className="col-span-4 text-rose-400">Traditional Ops</div>
-              <div className="col-span-4 text-amber-400 flex items-center gap-1.5">
+              <div className="col-span-4 text-rose-600 dark:text-rose-400">Traditional Ops</div>
+              <div className="col-span-4 text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> HostelCore System
               </div>
             </div>
 
-            <div className="divide-y divide-slate-800/80 text-xs sm:text-sm">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs sm:text-sm">
               {COMPARISON_ITEMS.map((item, idx) => (
-                <div key={idx} className="grid grid-cols-12 p-5 items-center hover:bg-slate-900/60 transition-all duration-300">
-                  <div className="col-span-4 font-bold text-white">{item.feature}</div>
-                  <div className="col-span-4 text-slate-400 pr-2 flex items-start gap-1.5">
+                <div key={idx} className="grid grid-cols-12 p-5 items-center hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-all duration-300">
+                  <div className="col-span-4 font-bold text-slate-900 dark:text-white">{item.feature}</div>
+                  <div className="col-span-4 text-slate-600 dark:text-slate-400 pr-2 flex items-start gap-1.5">
                     <X className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
                     <span>{item.traditional}</span>
                   </div>
-                  <div className="col-span-4 text-slate-100 font-semibold flex items-start gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                  <div className="col-span-4 text-slate-800 dark:text-slate-100 font-semibold flex items-start gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                     <span>{item.hostelCore}</span>
                   </div>
                 </div>
@@ -957,15 +978,15 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* TESTIMONIALS SECTION                                         */}
       {/* ============================================================ */}
-      <section id="testimonials" className="py-24 bg-[#070b19] relative">
+      <section id="testimonials" className="py-8 bg-slate-50 dark:bg-[#070b19] relative">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30">
+          <div className="text-center max-w-3xl mx-auto mb-6">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
               Loved by Directors & Wardens
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white mt-5">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-5">
               What Campuses Say{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
                 About Us
               </span>
             </h2>
@@ -975,9 +996,9 @@ export default function LandingPage() {
             {TESTIMONIALS.map((t) => (
               <div
                 key={t.name}
-                className="p-8 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition-all duration-300 shadow-xl flex flex-col justify-between relative group hover:-translate-y-1.5"
+                className="p-8 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-all duration-300 shadow-md dark:shadow-xl flex flex-col justify-between relative group hover:-translate-y-1.5"
               >
-                <Quote className="absolute top-6 right-6 w-8 h-8 text-slate-800 group-hover:text-amber-500/20 transition-colors" />
+                <Quote className="absolute top-6 right-6 w-8 h-8 text-slate-300 dark:text-slate-800 group-hover:text-amber-500/20 transition-colors" />
 
                 <div>
                   <div className="flex items-center justify-between mb-5">
@@ -986,23 +1007,23 @@ export default function LandingPage() {
                         <Star key={s} className="w-4 h-4 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2.5 py-1 rounded-full bg-slate-900">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                       {t.campus}
                     </span>
                   </div>
 
-                  <p className="text-sm text-slate-300 leading-relaxed italic">
+                  <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
                     &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-slate-800 flex items-center gap-4">
+                <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center gap-4">
                   <div className={`w-11 h-11 rounded-full bg-gradient-to-br ${t.gradient} text-slate-950 font-bold flex items-center justify-center text-sm shadow-md`}>
                     {t.initials}
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">{t.name}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">{t.role}</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white">{t.name}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t.role}</div>
                   </div>
                 </div>
               </div>
@@ -1014,14 +1035,14 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* FAQ ACCORDION                                                */}
       {/* ============================================================ */}
-      <section id="faq" className="py-24 bg-[#0b122c] relative">
+      <section id="faq" className="py-8 bg-slate-100/80 dark:bg-[#0b122c] relative">
         <div className="max-w-4xl mx-auto px-5 sm:px-8">
-          <div className="text-center mb-12">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30">
+          <div className="text-center mb-6">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-500/30 shadow-sm">
               Clear Answers
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white mt-5">
-              Frequently Asked <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Questions</span>
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-5">
+              Frequently Asked <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Questions</span>
             </h2>
           </div>
 
@@ -1029,17 +1050,17 @@ export default function LandingPage() {
             {FAQ_ITEMS.map((faq, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden transition-all duration-300"
+                className="rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden transition-all duration-300 shadow-sm"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-6 text-left flex items-center justify-between font-bold text-white text-base sm:text-lg gap-4"
+                  className="w-full p-6 text-left flex items-center justify-between font-bold text-slate-900 dark:text-white text-base sm:text-lg gap-4"
                 >
                   <span>{faq.question}</span>
-                  <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${openFaq === idx ? "rotate-180 text-amber-400" : "text-slate-400"}`} />
+                  <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${openFaq === idx ? "rotate-180 text-amber-500 dark:text-amber-400" : "text-slate-400"}`} />
                 </button>
                 {openFaq === idx && (
-                  <div className="px-6 pb-6 text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-4 transition-all duration-300">
+                  <div className="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/80 pt-4 transition-all duration-300">
                     {faq.answer}
                   </div>
                 )}
@@ -1052,18 +1073,18 @@ export default function LandingPage() {
       {/* ============================================================ */}
       {/* FINAL CTA & FOOTER                                           */}
       {/* ============================================================ */}
-      <footer className="bg-[#040711] border-t border-slate-800 py-16">
+      <footer className="bg-slate-100 dark:bg-[#040711] border-t border-slate-200 dark:border-slate-800 py-8">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 text-center space-y-8">
           <div className="flex items-center justify-center gap-3">
             <span className="h-10 w-10 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
               <Building2 className="w-5 h-5 text-slate-950" />
             </span>
-            <span className="text-2xl font-extrabold text-white">
-              Hostel<span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Core</span>
+            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              Hostel<span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 bg-clip-text text-transparent">Core</span>
             </span>
           </div>
 
-          <p className="text-slate-300 text-sm max-w-xl mx-auto leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 text-sm max-w-xl mx-auto leading-relaxed">
             The complete operating system for modern campus hostels. Manage room allocation, WhatsApp billing, biometric gates, and mess dining seamlessly.
           </p>
 
@@ -1076,13 +1097,13 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/login"
-              className="px-8 py-3.5 rounded-xl text-sm font-bold text-white border border-slate-700 hover:border-amber-400 transition-all duration-300"
+              className="px-8 py-3.5 rounded-xl text-sm font-bold text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 hover:border-amber-500 hover:text-amber-600 dark:hover:border-amber-400 dark:hover:text-amber-400 transition-all duration-300"
             >
               Sign In
             </Link>
           </div>
 
-          <div className="pt-8 border-t border-slate-900 text-xs text-slate-400">
+          <div className="pt-8 border-t border-slate-200 dark:border-slate-900 text-xs text-slate-500 dark:text-slate-400">
             © {new Date().getFullYear()} HostelCore Inc. All rights reserved. • ISO 27001 Certified • 256-Bit SSL Encryption
           </div>
         </div>
@@ -1090,3 +1111,4 @@ export default function LandingPage() {
     </div>
   );
 }
+
